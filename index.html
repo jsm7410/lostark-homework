@@ -532,6 +532,43 @@ button, input, select {
   color: var(--text);
 }
 
+.w-pill.end-slot {
+  grid-column: span 2;
+  flex-direction: column;
+  padding: 7px 10px;
+  gap: 2px;
+  min-height: 50px;
+  line-height: 1.15;
+}
+.w-pill.end-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.w-pill.done .w-pill.end-sub,
+.w-pill.done .end-sub,
+.w-pill.opt-done .end-sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+.w-pill.end-locked {
+  opacity: 0.62;
+}
+.w-pill.guild-slot {
+  grid-column: span 2;
+}
+.cp-preview {
+  margin-top: 6px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.cp-preview strong {
+  color: var(--text);
+  font-weight: 700;
+}
 .w-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1004,6 +1041,119 @@ button, input, select {
     { id: 'end3', label: '엔드 3*', opt: true }
   ];
 
+  // Official Lost Ark Part 2 end-content thresholds (2026-12-30 patch: item level removed, Combat Power only)
+  const END_RAIDS = [
+    {
+      key: 'velgardin',
+      name: '벨가르딘',
+      drop: '장비',
+      priority: 3,
+      tiers: [
+        { diff: '나이트메어', short: '나메', min: 8800, gold: 75000, trade: 75000, mode: '파티' },
+        { diff: '마스터', short: '마스터', min: 5700, gold: 62000, trade: 46500, mode: '동료·파티' },
+        { diff: '하드', short: '하드', min: 3400, gold: 50000, trade: 25000, mode: '동료·파티' },
+        { diff: '노말', short: '노말', min: 2000, gold: 40000, trade: 0, mode: '동료' }
+      ]
+    },
+    {
+      key: 'serka',
+      name: '세르카',
+      drop: '장신구',
+      priority: 2,
+      tiers: [
+        { diff: '나이트메어', short: '나메', min: 6900, gold: 64000, trade: 48000, mode: '파티' },
+        { diff: '마스터', short: '마스터', min: 4400, gold: 50000, trade: 25000, mode: '동료·파티' },
+        { diff: '하드', short: '하드', min: 2650, gold: 42000, trade: 10500, mode: '동료·파티' },
+        { diff: '노말', short: '노말', min: 1250, gold: 30000, trade: 0, mode: '동료' }
+      ]
+    },
+    {
+      key: 'cathedral',
+      name: '성당',
+      drop: '장비·장신구',
+      priority: 1,
+      tiers: [
+        { diff: '마스터', short: '마스터', min: 3900, gold: 50000, trade: 0, mode: '동료·파티' },
+        { diff: '하드', short: '하드', min: 2350, gold: 40000, trade: 0, mode: '동료·파티' },
+        { diff: '노말', short: '노말', min: 1000, gold: 30000, trade: 0, mode: '동료' }
+      ]
+    }
+  ];
+
+  function parsePower(raw) {
+    const digits = String(raw || '').replace(/[^0-9]/g, '');
+    if (!digits) return null;
+    const n = parseInt(digits, 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function fmtGoldShort(g) {
+    const man = g / 10000;
+    return (Number.isInteger(man) ? String(man) : man.toFixed(1)) + '만G';
+  }
+
+  function getEndContentPlan(rawPower, isGoldChar) {
+    const p = parsePower(rawPower);
+    if (p === null) {
+      return {
+        hasPower: false,
+        end1: { title: '엔드 1', sub: '전투력 입력 시 자동 추천', locked: false },
+        end2: { title: '엔드 2', sub: '주 2회 골드 보상', locked: false },
+        end3: { title: '엔드 3*', sub: '선택 · 골드 제외', locked: false }
+      };
+    }
+    const unlocked = [];
+    const locked = [];
+    END_RAIDS.forEach((r) => {
+      const tier = r.tiers.find((t) => p >= t.min);
+      if (tier) {
+        unlocked.push({ raid: r, tier });
+      } else {
+        const lowest = r.tiers[r.tiers.length - 1];
+        locked.push({ raid: r, need: lowest.min, diff: lowest.short });
+      }
+    });
+    unlocked.sort((a, b) => {
+      if (b.tier.gold !== a.tier.gold) return b.tier.gold - a.tier.gold;
+      if (b.tier.trade !== a.tier.trade) return b.tier.trade - a.tier.trade;
+      return b.raid.priority - a.raid.priority;
+    });
+    locked.sort((a, b) => a.need - b.need);
+
+    const makeEntry = (item, idx) => {
+      if (!item) {
+        const lk = locked.shift();
+        if (lk) {
+          return { title: `${lk.raid.name} 잠김`, sub: `전투력 ${lk.need.toLocaleString()}+ 필요`, locked: true };
+        }
+        return { title: `엔드 ${idx}`, sub: '입장 가능 없음', locked: true };
+      }
+      if (idx === 3) {
+        return {
+          title: `${item.raid.name} ${item.tier.short}*`,
+          sub: `${item.tier.mode} · 골드 제외`,
+          locked: false
+        };
+      }
+      const goldTag = isGoldChar
+        ? (item.tier.trade === 0 ? `${fmtGoldShort(item.tier.gold)} 귀속` : fmtGoldShort(item.tier.gold))
+        : `${fmtGoldShort(item.tier.gold)} 귀속`;
+      return {
+        title: `${item.raid.name} ${item.tier.short}`,
+        sub: `${goldTag} · ${item.tier.mode}`,
+        locked: false
+      };
+    };
+
+    return {
+      hasPower: true,
+      power: p,
+      end1: makeEntry(unlocked[0], 1),
+      end2: makeEntry(unlocked[1], 2),
+      end3: makeEntry(unlocked[2], 3)
+    };
+  }
+
   const DEFAULT_CHARS = [
     { id: 'c1', name: '본캐', power: '', gold: true },
     { id: 'c2', name: '부캐 1', power: '', gold: true },
@@ -1357,7 +1507,7 @@ button, input, select {
       minus.className = 'rest-btn';
       minus.setAttribute('aria-label', '휴게 감소');
       minus.innerHTML = '<svg class="glyph"><use href="#glyph-minus"></use></svg>';
-      minus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.max(0, rest - 0.5))); render(); };
+      minus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.max(0, Math.round((rest - 0.5) * 10) / 10))); render(); };
       const val = document.createElement('span');
       val.className = 'rest-val';
       val.textContent = rest % 1 === 0 ? String(rest) : rest.toFixed(1);
@@ -1366,7 +1516,7 @@ button, input, select {
       plus.className = 'rest-btn';
       plus.setAttribute('aria-label', '휴게 증가');
       plus.innerHTML = '<svg class="glyph"><use href="#glyph-plus"></use></svg>';
-      plus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.min(10, rest + 0.5))); render(); };
+      plus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.min(10, Math.round((rest + 0.5) * 10) / 10))); render(); };
       restCtrl.append('휴게', minus, val, plus);
 
       const prog = document.createElement('span');
@@ -1402,12 +1552,14 @@ button, input, select {
       const wrap = document.createElement('div');
       wrap.className = 'char-item';
 
+      const plan = getEndContentPlan(c.power, !!c.gold);
       const top = document.createElement('div');
       top.className = 'char-top';
       top.innerHTML = `
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
           ${c.gold ? '<span class="tag ok">골드</span>' : '<span class="tag">귀속</span>'}
+          ${plan.hasPower ? `<span class="char-power">전투력 ${plan.power.toLocaleString()}</span>` : ''}
           <span class="char-power">${cDone}/${wReqItems.length}</span>
         </div>
       `;
@@ -1442,8 +1594,16 @@ button, input, select {
         const on = isOn(`w_${c.id}_${it.id}`);
         const p = document.createElement('button');
         p.type = 'button';
-        p.className = 'w-pill' + (on ? (it.opt ? ' opt-done' : ' done') : '');
-        p.textContent = it.label;
+        const isEnd = it.id === 'end1' || it.id === 'end2' || it.id === 'end3';
+        const isGuild = it.id === 'guild';
+        if (isEnd) {
+          const entry = plan[it.id];
+          p.className = 'w-pill end-slot' + (entry.locked ? ' end-locked' : '') + (on ? (it.opt ? ' opt-done' : ' done') : '');
+          p.innerHTML = `<span>${esc(entry.title)}</span><span class="end-sub">${esc(entry.sub)}</span>`;
+        } else {
+          p.className = 'w-pill' + (isGuild ? ' guild-slot' : '') + (on ? (it.opt ? ' opt-done' : ' done') : '');
+          p.textContent = it.label;
+        }
         p.onclick = () => {
           lsSet(`w_${c.id}_${it.id}`, on ? '0' : '1');
           touchCycle('weekly');
@@ -1576,8 +1736,9 @@ button, input, select {
         <input id="charNameInput" type="text" placeholder="예: 본캐 블레이드" value="${esc(cur.name)}">
       </div>
       <div class="field">
-        <label for="charPowerInput">전투력 (선택)</label>
-        <input id="charPowerInput" type="text" placeholder="예: 12,340" value="${esc(cur.power)}">
+        <label for="charPowerInput">전투력 (입력 시 엔드 콘텐츠 자동 지정)</label>
+        <input id="charPowerInput" type="text" inputmode="numeric" placeholder="예: 5,700" value="${esc(cur.power)}">
+        <div class="cp-preview" id="cpPreview"></div>
       </div>
       <button type="button" class="switch-row" id="goldToggle">
         <span>골드 획득 6캐릭 지정</span>
@@ -1591,11 +1752,25 @@ button, input, select {
     `;
     backdrop.classList.remove('hidden');
 
+    const cpInput = document.getElementById('charPowerInput');
+    const cpPreview = document.getElementById('cpPreview');
+    const updateCpPreview = () => {
+      const pl = getEndContentPlan(cpInput.value, goldFlag);
+      if (!pl.hasPower) {
+        cpPreview.textContent = '전투력을 입력하면 12/30 기준 입장 가능한 상위 2종(골드·거래 가능 우선)이 자동으로 표시돼요.';
+      } else {
+        cpPreview.innerHTML = `추천: <strong>${esc(pl.end1.title)}</strong> (${esc(pl.end1.sub)}) · <strong>${esc(pl.end2.title)}</strong> (${esc(pl.end2.sub)})<br>추가(선택): ${esc(pl.end3.title)}`;
+      }
+    };
+    cpInput.oninput = updateCpPreview;
+    updateCpPreview();
+
     document.getElementById('goldToggle').onclick = () => {
       goldFlag = !goldFlag;
       const t = document.getElementById('goldToggleTag');
       t.textContent = goldFlag ? '골드' : '귀속';
       t.className = 'tag ' + (goldFlag ? 'ok' : '');
+      updateCpPreview();
     };
     document.getElementById('saveCharBtn').onclick = () => {
       const name = document.getElementById('charNameInput').value.trim() || '새 캐릭터';
