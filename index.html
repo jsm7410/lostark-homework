@@ -516,6 +516,9 @@ button, input, select {
 .secret-copy:active { transform: scale(.94); background: var(--fill); }
 .secret-meta {
   margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   font-size: 12px;
   line-height: 1.45;
   color: var(--quiet);
@@ -524,6 +527,7 @@ button, input, select {
   color: var(--text);
   font-weight: 600;
 }
+.secret-hint { font-size: 11.5px; }
 .check-row-secret { align-items: flex-start; }
 .gold-toggle {
   border: 0;
@@ -1978,7 +1982,7 @@ button, input, select {
               <span class="secret-badge">비밀상자<span class="secret-code">${TOYPIA_CODE.code}</span></span>
               <button type="button" class="secret-copy" aria-label="비밀번호 ${TOYPIA_CODE.code} 복사">복사</button>
             </div>
-            <div class="secret-meta"><span class="secret-period">${TOYPIA_CODE.period}</span> · ${TOYPIA_CODE.hint}</div>
+            <div class="secret-meta"><span class="secret-period">${TOYPIA_CODE.period}</span><span class="secret-hint">${TOYPIA_CODE.hint}</span></div>
           </span>
           ${tagHtml}
         `;
