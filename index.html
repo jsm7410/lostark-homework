@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>로아 2부 숙제</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --fill-hover: #EAECEF;
+  --text: #111214;
+  --quiet: #5A6068;
+  --faint: #8A9099;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --ok: #15803D;
+  --ok-bg: #E6F4EA;
+  --warn: #B45309;
+  --warn-bg: #FEF3C7;
+  --bad: #B91C1C;
+  --bad-bg: #FEE2E2;
+  --line: #CBD2D9;
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --radius-pill: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --fill-hover: rgb(255 255 255 / .12);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --ok: #4ADE80;
+    --ok-bg: rgb(74 222 128 / .16);
+    --warn: #FBBF24;
+    --warn-bg: rgb(251 191 36 / .16);
+    --bad: #F87171;
+    --bad-bg: rgb(248 113 113 / .16);
+    --line: rgb(255 255 255 / .26);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.glyph {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hero {
+  position: relative;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  color: #FFFFFF;
+  background: radial-gradient(circle at 85% 15%, #4F46E5 0%, transparent 55%), radial-gradient(circle at 12% 85%, #1D4ED8 0%, transparent 55%), linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hero-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+.hero-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / .78);
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.stat-box {
+  background: rgb(255 255 255 / .12);
+  border-radius: var(--radius-part);
+  padding: 12px 14px;
+  min-width: 0;
+}
+.stat-label {
+  font-size: 12px;
+  color: rgb(255 255 255 / .78);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.stat-num {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+}
+.stat-unit {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgb(255 255 255 / .75);
+  margin-left: 2px;
+}
+.bar-track {
+  margin-top: 8px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .22);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 999px;
+  transition: width 180ms ease-out;
+}
+.hero-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.btn-hero {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-part);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.btn-hero:active { transform: scale(.97); }
+.btn-hero.primary { background: #FFFFFF; color: #111214; }
+.btn-hero.ghost { background: rgb(255 255 255 / .16); color: #FFFFFF; }
+.auto-bar {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: rgb(255 255 255 / .10);
+  color: rgb(255 255 255 / .88);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.auto-bar:active { transform: scale(.985); }
+.auto-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #111214;
+  font-size: 11px;
+  font-weight: 700;
+}
+.auto-pill.off {
+  background: rgb(255 255 255 / .18);
+  color: rgb(255 255 255 / .85);
+}
+
+.cycle-banner {
+  background: var(--warn-bg);
+  color: var(--text);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cycle-banner-text {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cycle-banner-text .glyph { color: var(--warn); }
+.cycle-banner-btns { display: flex; gap: 8px; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--card);
+  border-radius: var(--radius-pill);
+  padding: 5px;
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+}
+.tab-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.tab-btn:active { transform: scale(.97); }
+.tab-btn.active { background: var(--key); color: var(--on-key); }
+
+.grid-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+@media (min-width: 820px) {
+  .grid-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 14px;
+    align-items: start;
+  }
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px 16px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.card-meta {
+  font-size: 13px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.note-line {
+  font-size: 13px;
+  color: var(--quiet);
+  margin: 0 0 12px;
+}
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border: 0;
+  background: transparent;
+  width: calc(100% + 20px);
+  border-radius: var(--radius-part);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.check-row:active { transform: scale(.985); background: var(--fill); }
+.chk {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--on-key);
+  background: transparent;
+  transition: background 140ms ease-out, border-color 140ms ease-out;
+}
+.check-row.done .chk {
+  background: var(--key);
+  border-color: var(--key);
+}
+.chk .glyph { width: 15px; height: 15px; opacity: 0; transform: scale(.7); transition: opacity 120ms, transform 120ms; }
+.check-row.done .chk .glyph { opacity: 1; transform: scale(1); }
+.row-body { flex: 1; min-width: 0; }
+.row-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+.check-row.done .row-title {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+.row-desc {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tag.bad { background: var(--bad-bg); color: var(--bad); }
+
+.rep-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.rep-bar strong { font-weight: 700; color: var(--text); }
+
+.char-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.char-item {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.char-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.char-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.char-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.char-power {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.char-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.mini-btn {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 120ms ease-out;
+}
+.mini-btn:active { transform: scale(.96); }
+.mini-btn.all-done { background: var(--ok-bg); color: var(--ok); }
+.mini-btn.icon-only { width: 40px; height: 40px; padding: 0; }
+.mini-btn.primary { background: var(--key); color: var(--on-key); }
+.mini-btn.danger { background: var(--bad-bg); color: var(--bad); }
+
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.q-pill {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+}
+.q-pill:active { transform: scale(.95); }
+.q-pill.done { background: var(--key); color: var(--on-key); }
+.q-pill.opt { font-size: 11px; }
+.q-pill.opt.done { background: var(--ok); color: #FFFFFF; }
+
+.char-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rest-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.rest-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease-out;
+}
+.rest-btn:active { transform: scale(.94); }
+.rest-val {
+  min-width: 34px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.w-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.w-pill {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 4px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+}
+.w-pill:active { transform: scale(.95); }
+.w-pill.done { background: var(--key); color: var(--on-key); }
+.w-pill.opt-done { background: var(--ok); color: #FFFFFF; }
+
+.add-btn {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out;
+}
+.add-btn:active { transform: scale(.98); }
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.info-key {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  flex: none;
+  min-width: 78px;
+}
+.info-val {
+  font-size: 13px;
+  color: var(--quiet);
+  flex: 1;
+  text-align: left;
+}
+.kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .flow-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.flow-step {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 12px;
+}
+.flow-day { font-size: 12px; font-weight: 700; color: var(--text); }
+.flow-txt { font-size: 12px; color: var(--quiet); margin-top: 4px; }
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .45);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .sheet-backdrop { align-items: center; }
+}
+.sheet {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.sheet-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.field input[type="text"] {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+}
+.field input[type="text"]:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  cursor: pointer;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sheet-btn {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.sheet-btn:active { transform: scale(.98); }
+.sheet-btn.primary { background: var(--key); color: var(--on-key); }
+.sheet-btn.danger { background: var(--bad-bg); color: var(--bad); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #111214;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .24);
+  z-index: 60;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .toast { background: #F4F5F7; color: #111214; }
+}
+.source-foot {
+  font-size: 12px;
+  color: var(--faint);
+  text-align: center;
+  padding: 4px 0 8px;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="glyph-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+</svg>
+<div class="app">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1 class="hero-title">로아 2부 숙제</h1>
+        <p class="hero-sub">12/23 업데이트 · 12/30 패치 반영 · <span id="cycleLabel">확인 중</span></p>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-box">
+        <div class="stat-label"><span>오늘 일일</span><span id="dailyCountText">0/0</span></div>
+        <div class="stat-num"><span id="dailyPct">0</span><span class="stat-unit">%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="dailyBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span>이번 주 주간</span><span id="weeklyCountText">0/0</span></div>
+        <div class="stat-num"><span id="weeklyPct">0</span><span class="stat-unit">%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="weeklyBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="btn-hero primary" id="openDailyReset">
+        <svg class="glyph"><use href="#glyph-rotate-ccw"></use></svg>일일 초기화
+      </button>
+      <button type="button" class="btn-hero ghost" id="openWeeklyReset">
+        <svg class="glyph"><use href="#glyph-rotate-ccw"></use></svg>주간 초기화
+      </button>
+    </div>
+    <button type="button" class="auto-bar" id="autoResetToggle">
+      <span id="autoResetLabel">06시 자동 초기화 · 휴게 자동 누적</span>
+      <span class="auto-pill" id="autoResetState">켜짐</span>
+    </button>
+  </header>
+
+  <div class="cycle-banner hidden" id="cycleBanner">
+    <div class="cycle-banner-text">
+      <svg class="glyph"><use href="#glyph-bell"></use></svg>
+      <span id="cycleBannerText"></span>
+    </div>
+    <div class="cycle-banner-btns" id="cycleBannerBtns"></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="daily">일일 숙제</button>
+    <button type="button" class="tab-btn" data-tab="weekly">주간 숙제</button>
+    <button type="button" class="tab-btn" data-tab="ref">참고 · 일정</button>
+  </nav>
+
+  <!-- DAILY TAB -->
+  <section id="tab-daily" class="grid-main">
+    <div class="grid-two">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">원정대 공통</h2>
+          <span class="card-meta" id="dExpMeta">0/7</span>
+        </div>
+        <p class="note-line">매일 오전 6시 초기화. 줄 전체를 눌러 체크하세요.</p>
+        <div class="check-list" id="dailyExpList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">캐릭터별 모험가 의뢰</h2>
+          <span class="card-meta" id="dCharMeta">0/30</span>
+        </div>
+        <div class="rep-bar">
+          <span>오늘 평판 <strong id="repCount">0/5</strong></span>
+          <span id="repHint" style="color:var(--quiet)">5회 직접 완료 시 즉완 파견 열림</span>
+        </div>
+        <p class="note-line">1~5번은 의뢰(Alt+A), 아제나는 추가 균열. 안 한 횟수 1개당 휴게 +0.5(최대 10).</p>
+        <div class="char-list" id="dailyCharList"></div>
+        <button type="button" class="add-btn" id="addCharBtnDaily">
+          <svg class="glyph"><use href="#glyph-plus"></use></svg>캐릭터 추가
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEEKLY TAB -->
+  <section id="tab-weekly" class="grid-main hidden">
+    <div class="grid-two">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">원정대 공통 주간</h2>
+          <span class="card-meta" id="wExpMeta">0/4</span>
+        </div>
+        <p class="note-line">매주 수요일 오전 6시 초기화. 선택 항목은 진행률에서 빠져요.</p>
+        <div class="check-list" id="weeklyExpList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">캐릭터별 주간 숙제</h2>
+          <span class="card-meta" id="wCharMeta">0/0</span>
+        </div>
+        <p class="note-line">12/30 반영: 엔드 콘텐츠 입렙 제거(전투력 기준)·프론티어 입장 조건 제거·증명 열쇠는 매주 본인 기록 단계 이상 도전 필수.</p>
+        <div class="char-list" id="weeklyCharList"></div>
+        <button type="button" class="add-btn" id="addCharBtnWeekly">
+          <svg class="glyph"><use href="#glyph-plus"></use></svg>캐릭터 추가
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">주간 추천 동선</h2>
+        <span class="card-meta">효율 위주</span>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-day">수요일</div><div class="flow-txt">황금 나침반·길드 보상 먼저 수령 (나침반 미수령 시 소멸)</div></div>
+        <div class="flow-step"><div class="flow-day">평일</div><div class="flow-txt">모험가 의뢰 5회, 화·금 월드 보스 에온(본캐 권장)</div></div>
+        <div class="flow-step"><div class="flow-day">주말</div><div class="flow-txt">엔드 콘텐츠 골드 2회·가디언 프론티어·낙원 천상/증명</div></div>
+        <div class="flow-step"><div class="flow-day">화요일 밤</div><div class="flow-txt">최고 장비 착용 채 종료 (나침반 보상 수량 산정)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REF TAB -->
+  <section id="tab-ref" class="grid-main hidden">
+    <div class="grid-two">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2부 핵심 변경 (12/23 · 12/30)</h2>
+        </div>
+        <div class="info-list">
+          <div class="info-row"><div class="info-key">사라진 것</div><div class="info-val">카던, 쿠르잔 전선, 카오스게이트, 단독 가토·큐브 입장, 길드 혈석·생활 상점, 어빌리티 스톤, 스킬 룬, 카르마, 진화·도약</div></div>
+          <div class="info-row"><div class="info-key">일일 통합</div><div class="info-val">모험가 의뢰(Alt+A)로 통합. 기본 5회, 원정대 5회 직접 완료 시 부캐는 귀속 골드(약 300골) 등으로 즉완 파견</div></div>
+          <div class="info-row"><div class="info-key">골드 2회</div><div class="info-val">엔드 콘텐츠 골드 획득이 주 3회 → 2회로 축소. 6캐릭 지정 후 7번째부터 귀속 골드</div></div>
+          <div class="info-row"><div class="info-key">12/30 패치</div><div class="info-val">엔드 입렙 제거·장비/장신구 등급 확률 상향, 프론티어 입장 조건 제거, 낙원 증명 지옥 열쇠 매주 참여 조건, 두키 500→1,000 수정</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2부 단축키</h2>
+        </div>
+        <div class="info-list">
+          <div class="info-row"><div class="info-key"><span class="kbd">Alt+A</span></div><div class="info-val">모험가 의뢰 (일일 5회)</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">Alt+-</span></div><div class="info-val">동료 원정대 (토벌·탐사·파견·연구)</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">-</span></div><div class="info-val">동료 관리 및 3인 파티 편성</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">Alt+Z</span></div><div class="info-val">스케줄 콘텐츠 (모험 섬·월드 보스)</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">Alt+Q</span></div><div class="info-val">주간 콘텐츠</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">Alt+R</span></div><div class="info-val">페이토 멤버스 (경매·주화)</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">Alt+=</span></div><div class="info-val">통합 상점 (탐사 조각·이벤트·주간 교환)</div></div>
+          <div class="info-row"><div class="info-key"><span class="kbd">=</span> / <span class="kbd">K</span></div><div class="info-val">성장 관리(보석 등록) / 스킬·보석 배치</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">최초 1회 선행 체크</h2>
+          <span class="card-meta" id="onceMeta">0/8</span>
+        </div>
+        <p class="note-line">일일·주간 초기화를 눌러도 지워지지 않아요.</p>
+        <div class="check-list" id="onceList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">시즌 · 마감 일정</h2>
+        </div>
+        <div class="info-list">
+          <div class="info-row"><div class="info-key">2027-01-06</div><div class="info-val">토이피아 별사탕 랭킹 1회 마감, 밸런스 패치 예고</div></div>
+          <div class="info-row"><div class="info-key">2027-01-20</div><div class="info-val">눈꽃 페스타 룰렛 참여 마감, 무료 천상+1 교환권 마감, 신규 레이드 샤르니에 출시 예정</div></div>
+          <div class="info-row"><div class="info-key">2027-01-27</div><div class="info-val">눈꽃 페스타 룰렛 보상 수령 마감</div></div>
+          <div class="info-row"><div class="info-key">2027-03-03</div><div class="info-val">쿠폰 8주년감사의선물 마감</div></div>
+          <div class="info-row"><div class="info-key">2027-03-17</div><div class="info-val">눈꽃 축제·눈꽃 토큰(3/17 전 사용 권장), 알데바란 모험 상단·신뢰의 증서, 동료 원정대 시즌1, 아크 부스터 무료권 마감</div></div>
+          <div class="info-row"><div class="info-key">2027-03-24</div><div class="info-val">페이토 멤버스 시즌1·페이토 주화 마감</div></div>
+          <div class="info-row"><div class="info-key">2027-04-14</div><div class="info-val">트레이서 성장 이벤트 마감</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">통합 상점 교환 우선순위 (Alt+=)</h2>
+      </div>
+      <div class="info-list">
+        <div class="info-row"><div class="info-key">매일</div><div class="info-val">탐사 조각 → 성장 재료(조율석은 티어4 전용이라 필요량만), 눈꽃 토큰 → 성장의 비약 우선</div></div>
+        <div class="info-row"><div class="info-key">주간</div><div class="info-val">바다 낚시 일반 미끼, 낙원 입장권(추가 도전 시), 영지 인장 상점, 클리어 메달</div></div>
+        <div class="info-row"><div class="info-key">시즌</div><div class="info-val">신뢰의 증서(원하는 품목 일반 거래 권장), 페이토 주화</div></div>
+        <div class="info-row"><div class="info-key">1회 이관</div><div class="info-val">운명의 성장 주화 → 생명의 파괴석·수호석·루멘테르 우선(귀속)</div></div>
+      </div>
+    </div>
+
+    <p class="source-foot">기준: 스마일게이트 12/23·12/30 업데이트 공지(인벤 전재), 모코코(mokoko.co.kr), 인벤 뉴스(324887·324917·324950), 로아스플릿</p>
+  </section>
+</div>
+
+<!-- MODAL SHEET -->
+<div class="sheet-backdrop hidden" id="sheetBackdrop">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DAILY_EXP = [
+    { id: 'de_exp', title: '동료 원정대 · 토벌/탐사 보상', desc: '누적 한도 전 수령, 연구 체크', tag: 'Alt+-' },
+    { id: 'de_disp', title: '동료 원정대 · 파견 지도 사용', desc: '06시 지역별 +1 (최대 3개, 안식의 언덕 등)', tag: 'Alt+-' },
+    { id: 'de_island', title: '모험 섬', desc: '06:30~05:30 30분마다 · 원정대 1회', tag: 'Alt+Z' },
+    { id: 'de_guild', title: '길드 출석 및 기부', desc: '창 열면 같은 길드 원정대 일괄 출석', tag: '길드' },
+    { id: 'de_farm', title: '영지 농장 수확 · 파견 임무', desc: '06시 성장 완료 · 파견 최대 3개', tag: '영지' },
+    { id: 'de_payto', title: '페이토 눈꽃 축제 일일 3종', desc: '눈 굴리기·눈사람·눈 결정 (~3/17)', tag: '이벤트' },
+    { id: 'de_roulette', title: '겨울 눈꽃 페스타 룰렛', desc: '일 3P: 30분 1P + 의뢰 3회 2P (~1/20)', tag: '이벤트' },
+    { id: 'de_shard', title: '탐사 조각 성장 재료 교환', desc: '재련 전 모아 바꿔도 OK', tag: '선택', opt: true }
+  ];
+
+  const WEEKLY_EXP = [
+    { id: 'we_wb', title: '월드 보스 에온', desc: '화·금·일 11~02시 · 주 1회 (본캐 권장)', tag: 'Alt+Z' },
+    { id: 'we_comp', title: '황금 나침반 (원정대)', desc: '지난주 보상 수령 · 주 400XP', tag: '주간' },
+    { id: 'we_alde', title: '알데바란 모험 상단 두키 1,000P', desc: '12/30 500→1,000 수정 · ~3/17', tag: '시즌' },
+    { id: 'we_shop', title: '통합 상점 주간 교환', desc: '낚시 미끼·영지 인장·클리어 메달·낙원 입장권', tag: 'Alt+=' },
+    { id: 'we_toy', title: '토이피아 (보물·비밀 상자·티카투카)', desc: '보물 5개, 티카투카 주 5회', tag: '선택', opt: true },
+    { id: 'we_cash', title: '로아샵 크리스탈 주간 상품', desc: '월 00시 초기화 · 제어기/물약 각 주 3회', tag: '선택', opt: true }
+  ];
+
+  const ONCE_LIST = [
+    { id: 'o_1', title: '통합 보관함 열기', desc: '빠진 보석과 이관 보상 수령' },
+    { id: 'o_2', title: '보석 재장착 · 특성/각인 확인', desc: '성장 관리(=) 등록 후 K 배치 · 기량 통합 확인' },
+    { id: 'o_3', title: '퀘스트 \'길이 되는 빛\' 완료', desc: '동료·의뢰·나침반·프론티어 개방' },
+    { id: 'o_4', title: '골드 캐릭터 6개 지정 · 동료 3인 편성', desc: '서포터 동료는 최대 1명' },
+    { id: 'o_5', title: '세이크리아 \'새로운 길 앞에서\'', desc: '월드 보스 에온 입장 개방' },
+    { id: 'o_6', title: '\'페스티아, 설레는 시작!\'', desc: '페이토 멤버스·토이피아 개방' },
+    { id: 'o_7', title: '\'[이벤트] 눈사람이 전하는 겨울\'', desc: '눈꽃 축제 일일 3종 개방' },
+    { id: 'o_8', title: '선박 내성 포인트 재분배', desc: '2부 패치로 초기화됨' }
+  ];
+
+  const WEEKLY_CHAR_ITEMS = [
+    { id: 'end1', label: '엔드 1' },
+    { id: 'end2', label: '엔드 2' },
+    { id: 'gf', label: '프론티어' },
+    { id: 'comp', label: '나침반' },
+    { id: 'para', label: '천상 5' },
+    { id: 'proof', label: '증명' },
+    { id: 'guild', label: '길드' },
+    { id: 'end3', label: '엔드 3*', opt: true }
+  ];
+
+  const DEFAULT_CHARS = [
+    { id: 'c1', name: '본캐', power: '', gold: true },
+    { id: 'c2', name: '부캐 1', power: '', gold: true },
+    { id: 'c3', name: '부캐 2', power: '', gold: true },
+    { id: 'c4', name: '부캐 3', power: '', gold: true },
+    { id: 'c5', name: '부캐 4', power: '', gold: true },
+    { id: 'c6', name: '부캐 5', power: '', gold: true }
+  ];
+
+  // Safe localStorage wrappers (one key per datum!)
+  const lsGet = (k) => { try { return localStorage.getItem('loa2_' + k); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem('loa2_' + k, String(v)); } catch {} };
+  const lsDel = (k) => { try { localStorage.removeItem('loa2_' + k); } catch {} };
+
+  function getKstNow() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utc + 9 * 3600000);
+  }
+  function fmtDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  function getDailyCycleKey() {
+    const d = getKstNow();
+    if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+    return fmtDate(d);
+  }
+  function getWeeklyCycleKey() {
+    const d = getKstNow();
+    if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+    const dow = d.getDay(); // 0 Sun .. 3 Wed
+    const diff = (dow - 3 + 7) % 7;
+    d.setDate(d.getDate() - diff);
+    return fmtDate(d);
+  }
+
+  function getChars() {
+    const raw = lsGet('chars_list');
+    let ids = null;
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) ids = parsed;
+      } catch {}
+    }
+    if (!ids) {
+      return DEFAULT_CHARS.map((c) => {
+        const mRaw = lsGet(`char_${c.id}_meta`);
+        if (mRaw) { try { return { id: c.id, ...JSON.parse(mRaw) }; } catch {} }
+        return { ...c };
+      });
+    }
+    return ids.map((id, i) => {
+      const mRaw = lsGet(`char_${id}_meta`);
+      if (mRaw) { try { return { id, ...JSON.parse(mRaw) }; } catch {} }
+      const def = DEFAULT_CHARS.find((d) => d.id === id);
+      return def ? { ...def } : { id, name: `캐릭 ${i + 1}`, power: '', gold: false };
+    });
+  }
+
+  function ensureCharsStored(chars) {
+    if (lsGet('chars_list') === null) {
+      lsSet('chars_list', JSON.stringify(chars.map((c) => c.id)));
+      chars.forEach((c) => lsSet(`char_${c.id}_meta`, JSON.stringify({ name: c.name, power: c.power, gold: !!c.gold })));
+    }
+  }
+
+  const isOn = (k) => lsGet(k) === '1';
+  const getRest = (cid) => {
+    const v = parseFloat(lsGet(`d_${cid}_rest`));
+    return Number.isFinite(v) ? Math.max(0, Math.min(10, v)) : 0;
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+  }
+
+  function checkIconSvg() {
+    return '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>';
+  }
+
+  function parseYmd(str) {
+    if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+    const [y, m, d] = str.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  }
+  function diffDays(fromKey, toKey) {
+    const a = parseYmd(fromKey);
+    const b = parseYmd(toKey);
+    if (a === null || b === null) return 0;
+    return Math.round((b - a) / 86400000);
+  }
+  function isAutoResetOn() {
+    return lsGet('auto_reset') !== '0';
+  }
+  function applyAutoRolloverIfDue() {
+    if (!isAutoResetOn()) return false;
+    const curD = getDailyCycleKey();
+    const curW = getWeeklyCycleKey();
+    const lastD = lsGet('last_daily_cycle');
+    const lastW = lsGet('last_weekly_cycle');
+    const msgs = [];
+    if (lastW && diffDays(lastW, curW) > 0) {
+      resetWeeklyOnly();
+      msgs.push('주간 자동 초기화');
+    }
+    if (lastD && diffDays(lastD, curD) > 0) {
+      const days = diffDays(lastD, curD);
+      resetDaily(true, days);
+      msgs.push(days > 1 ? `일일 자동 초기화 (${days}일치 휴게 반영)` : '일일 자동 초기화 · 휴게 반영');
+    }
+    if (msgs.length) {
+      showToast(msgs.join(' · '));
+    }
+  }
+
+  function renderBannerAndCycle() {
+    const curD = getDailyCycleKey();
+    const curW = getWeeklyCycleKey();
+    const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const kst = getKstNow();
+    document.getElementById('cycleLabel').textContent = `${curD.slice(5).replace('-', '/')} (${dowNames[kst.getDay()]}) 기준`;
+
+    const autoOn = isAutoResetOn();
+    const st = document.getElementById('autoResetState');
+    st.textContent = autoOn ? '켜짐' : '꺼짐';
+    st.className = 'auto-pill' + (autoOn ? '' : ' off');
+
+    const lastD = lsGet('last_daily_cycle');
+    const lastW = lsGet('last_weekly_cycle');
+    const banner = document.getElementById('cycleBanner');
+    const bText = document.getElementById('cycleBannerText');
+    const bBtns = document.getElementById('cycleBannerBtns');
+    bBtns.innerHTML = '';
+
+    const needD = !autoOn && lastD && diffDays(lastD, curD) > 0;
+    const needW = !autoOn && lastW && diffDays(lastW, curW) > 0;
+    if (needW) {
+      bText.textContent = '새 주간이 시작됐어요 (수요일 06:00)';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-btn primary';
+      btn.textContent = '주간 초기화';
+      btn.onclick = () => openWeeklyResetSheet();
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'mini-btn';
+      skip.textContent = '유지';
+      skip.onclick = () => { lsSet('last_weekly_cycle', curW); render(); };
+      bBtns.append(btn, skip);
+      banner.classList.remove('hidden');
+    } else if (needD) {
+      bText.textContent = '오늘(06:00) 일일 숙제가 초기화됐어요';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-btn primary';
+      btn.textContent = '일일 초기화';
+      btn.onclick = () => openDailyResetSheet();
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'mini-btn';
+      skip.textContent = '유지';
+      skip.onclick = () => { lsSet('last_daily_cycle', curD); render(); };
+      bBtns.append(btn, skip);
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function touchCycle(type) {
+    if (type === 'daily') lsSet('last_daily_cycle', getDailyCycleKey());
+    if (type === 'weekly') lsSet('last_weekly_cycle', getWeeklyCycleKey());
+  }
+
+  function renderCheckList(elId, items, prefix, cycleType) {
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    let reqDone = 0, reqTotal = 0;
+    items.forEach((item) => {
+      const done = isOn(item.id);
+      if (!item.opt) {
+        reqTotal++;
+        if (done) reqDone++;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'check-row' + (done ? ' done' : '');
+      btn.innerHTML = `
+        <span class="chk">${checkIconSvg()}</span>
+        <span class="row-body">
+          <div class="row-title">${item.title}</div>
+          <div class="row-desc">${item.desc}</div>
+        </span>
+        ${item.tag ? `<span class="tag${item.opt ? '' : (done ? ' ok' : '')}">${item.tag}</span>` : ''}
+      `;
+      btn.onclick = () => {
+        lsSet(item.id, done ? '0' : '1');
+        if (cycleType) touchCycle(cycleType);
+        render();
+      };
+      el.appendChild(btn);
+    });
+    return { reqDone, reqTotal };
+  }
+
+  function render() {
+    const chars = getChars();
+    renderBannerAndCycle();
+
+    // Daily expedition
+    const dExp = renderCheckList('dailyExpList', DAILY_EXP, '', 'daily');
+    document.getElementById('dExpMeta').textContent = `${dExp.reqDone}/${dExp.reqTotal}`;
+
+    // Daily characters
+    const dCharEl = document.getElementById('dailyCharList');
+    dCharEl.innerHTML = '';
+    let dCharDone = 0, dCharTotal = chars.length * 5;
+    let totalDoneForRep = 0;
+
+    chars.forEach((c) => {
+      let cDone = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (isOn(`d_${c.id}_q${i}`)) cDone++;
+      }
+      dCharDone += cDone;
+      totalDoneForRep += cDone;
+      const azDone = isOn(`d_${c.id}_az`);
+      const rest = getRest(c.id);
+      const all5 = cDone === 5;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'char-item';
+
+      const top = document.createElement('div');
+      top.className = 'char-top';
+      top.innerHTML = `
+        <div class="char-info">
+          <span class="char-name">${esc(c.name)}</span>
+          ${c.gold ? '<span class="tag ok">골드</span>' : ''}
+          ${c.power ? `<span class="char-power">전투력 ${esc(c.power)}</span>` : ''}
+        </div>
+      `;
+      const tools = document.createElement('div');
+      tools.className = 'char-tools';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'mini-btn' + (all5 ? ' all-done' : '');
+      allBtn.textContent = all5 ? '5/5 완료' : '전체';
+      allBtn.onclick = () => {
+        const next = all5 ? '0' : '1';
+        for (let i = 1; i <= 5; i++) lsSet(`d_${c.id}_q${i}`, next);
+        touchCycle('daily');
+        render();
+      };
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'mini-btn icon-only';
+      editBtn.setAttribute('aria-label', `${c.name} 편집`);
+      editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
+      editBtn.onclick = () => openCharSheet(c);
+
+      tools.append(allBtn, editBtn);
+      top.appendChild(tools);
+      wrap.appendChild(top);
+
+      const qGrid = document.createElement('div');
+      qGrid.className = 'q-grid';
+      for (let i = 1; i <= 5; i++) {
+        const qd = isOn(`d_${c.id}_q${i}`);
+        const p = document.createElement('button');
+        p.type = 'button';
+        p.className = 'q-pill' + (qd ? ' done' : '');
+        p.textContent = String(i);
+        p.onclick = () => {
+          lsSet(`d_${c.id}_q${i}`, qd ? '0' : '1');
+          touchCycle('daily');
+          render();
+        };
+        qGrid.appendChild(p);
+      }
+      const az = document.createElement('button');
+      az.type = 'button';
+      az.className = 'q-pill opt' + (azDone ? ' done' : '');
+      az.textContent = '아제나';
+      az.onclick = () => {
+        lsSet(`d_${c.id}_az`, azDone ? '0' : '1');
+        touchCycle('daily');
+        render();
+      };
+      qGrid.appendChild(az);
+      wrap.appendChild(qGrid);
+
+      const bot = document.createElement('div');
+      bot.className = 'char-bottom';
+      const restCtrl = document.createElement('div');
+      restCtrl.className = 'rest-ctrl';
+      const minus = document.createElement('button');
+      minus.type = 'button';
+      minus.className = 'rest-btn';
+      minus.setAttribute('aria-label', '휴게 감소');
+      minus.innerHTML = '<svg class="glyph"><use href="#glyph-minus"></use></svg>';
+      minus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.max(0, rest - 0.5))); render(); };
+      const val = document.createElement('span');
+      val.className = 'rest-val';
+      val.textContent = rest % 1 === 0 ? String(rest) : rest.toFixed(1);
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'rest-btn';
+      plus.setAttribute('aria-label', '휴게 증가');
+      plus.innerHTML = '<svg class="glyph"><use href="#glyph-plus"></use></svg>';
+      plus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.min(10, rest + 0.5))); render(); };
+      restCtrl.append('휴게', minus, val, plus);
+
+      const prog = document.createElement('span');
+      prog.className = 'card-meta';
+      prog.textContent = `${cDone}/5`;
+      bot.append(restCtrl, prog);
+      wrap.appendChild(bot);
+
+      dCharEl.appendChild(wrap);
+    });
+
+    const rep = Math.min(5, totalDoneForRep);
+    document.getElementById('repCount').textContent = `${rep}/5`;
+    document.getElementById('repHint').textContent = rep >= 5 ? '즉완 파견 가능 (귀속 골드 우선)' : `${5 - rep}회 더 하면 즉완 파견 열림`;
+    document.getElementById('dCharMeta').textContent = `${dCharDone}/${dCharTotal}`;
+
+    // Weekly expedition
+    const wExp = renderCheckList('weeklyExpList', WEEKLY_EXP, '', 'weekly');
+    document.getElementById('wExpMeta').textContent = `${wExp.reqDone}/${wExp.reqTotal}`;
+
+    // Weekly characters
+    const wCharEl = document.getElementById('weeklyCharList');
+    wCharEl.innerHTML = '';
+    const wReqItems = WEEKLY_CHAR_ITEMS.filter((x) => !x.opt);
+    let wCharDone = 0, wCharTotal = chars.length * wReqItems.length;
+
+    chars.forEach((c) => {
+      let cDone = 0;
+      wReqItems.forEach((it) => { if (isOn(`w_${c.id}_${it.id}`)) cDone++; });
+      wCharDone += cDone;
+      const allW = cDone === wReqItems.length;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'char-item';
+
+      const top = document.createElement('div');
+      top.className = 'char-top';
+      top.innerHTML = `
+        <div class="char-info">
+          <span class="char-name">${esc(c.name)}</span>
+          ${c.gold ? '<span class="tag ok">골드</span>' : '<span class="tag">귀속</span>'}
+          <span class="char-power">${cDone}/${wReqItems.length}</span>
+        </div>
+      `;
+      const tools = document.createElement('div');
+      tools.className = 'char-tools';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'mini-btn' + (allW ? ' all-done' : '');
+      allBtn.textContent = allW ? '전체 완료' : '전체';
+      allBtn.onclick = () => {
+        const next = allW ? '0' : '1';
+        wReqItems.forEach((it) => lsSet(`w_${c.id}_${it.id}`, next));
+        touchCycle('weekly');
+        render();
+      };
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'mini-btn icon-only';
+      editBtn.setAttribute('aria-label', `${c.name} 편집`);
+      editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
+      editBtn.onclick = () => openCharSheet(c);
+
+      tools.append(allBtn, editBtn);
+      top.appendChild(tools);
+      wrap.appendChild(top);
+
+      const wGrid = document.createElement('div');
+      wGrid.className = 'w-grid';
+      WEEKLY_CHAR_ITEMS.forEach((it) => {
+        const on = isOn(`w_${c.id}_${it.id}`);
+        const p = document.createElement('button');
+        p.type = 'button';
+        p.className = 'w-pill' + (on ? (it.opt ? ' opt-done' : ' done') : '');
+        p.textContent = it.label;
+        p.onclick = () => {
+          lsSet(`w_${c.id}_${it.id}`, on ? '0' : '1');
+          touchCycle('weekly');
+          render();
+        };
+        wGrid.appendChild(p);
+      });
+      wrap.appendChild(wGrid);
+      wCharEl.appendChild(wrap);
+    });
+    document.getElementById('wCharMeta').textContent = `${wCharDone}/${wCharTotal}`;
+
+    // Once list
+    const oRes = renderCheckList('onceList', ONCE_LIST, '', null);
+    document.getElementById('onceMeta').textContent = `${oRes.reqDone}/${oRes.reqTotal}`;
+
+    // Hero KPIs
+    const dTotal = dExp.reqTotal + dCharTotal;
+    const dDone = dExp.reqDone + dCharDone;
+    const dPct = dTotal > 0 ? Math.round((dDone / dTotal) * 100) : 0;
+    document.getElementById('dailyPct').textContent = String(dPct);
+    document.getElementById('dailyCountText').textContent = `${dDone}/${dTotal}`;
+    document.getElementById('dailyBar').style.width = `${dPct}%`;
+
+    const wTotal = wExp.reqTotal + wCharTotal;
+    const wDone = wExp.reqDone + wCharDone;
+    const wPct = wTotal > 0 ? Math.round((wDone / wTotal) * 100) : 0;
+    document.getElementById('weeklyPct').textContent = String(wPct);
+    document.getElementById('weeklyCountText').textContent = `${wDone}/${wTotal}`;
+    document.getElementById('weeklyBar').style.width = `${wPct}%`;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (ch) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  }
+
+  // Sheet helpers (no native confirm/alert!)
+  const backdrop = document.getElementById('sheetBackdrop');
+  const sheetContent = document.getElementById('sheetContent');
+  function closeSheet() { backdrop.classList.add('hidden'); sheetContent.innerHTML = ''; }
+  backdrop.onclick = (e) => { if (e.target === backdrop) closeSheet(); };
+
+  function openDailyResetSheet() {
+    sheetContent.innerHTML = `
+      <h3 class="sheet-title">일일 숙제 초기화</h3>
+      <p class="sheet-desc">원정대 공통 + 모든 캐릭터의 모험가 의뢰 체크를 비워요. 휴게 보너스(+0.5/미수행, 최대 10)를 자동 반영할까요?</p>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="doDailyWithRest">휴게 반영해서 초기화</button>
+        <button type="button" class="sheet-btn" id="doDailyPlain">체크만 비우기 (휴게 유지)</button>
+        <button type="button" class="sheet-btn" id="cancelSheet">취소</button>
+      </div>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('doDailyWithRest').onclick = () => {
+      const lastD = lsGet('last_daily_cycle');
+      const days = lastD ? Math.max(1, diffDays(lastD, getDailyCycleKey())) : 1;
+      resetDaily(true, days);
+      closeSheet();
+      showToast(days > 1 ? `일일 초기화 + ${days}일치 휴게 반영 완료` : '일일 숙제 초기화 + 휴게 반영 완료');
+    };
+    document.getElementById('doDailyPlain').onclick = () => {
+      resetDaily(false);
+      closeSheet();
+      showToast('일일 숙제 체크를 모두 비웠어요');
+    };
+    document.getElementById('cancelSheet').onclick = closeSheet;
+  }
+
+  function resetDaily(applyRest, elapsedDays) {
+    const chars = getChars();
+    const days = Math.max(1, Number(elapsedDays) || 1);
+    DAILY_EXP.forEach((it) => lsSet(it.id, '0'));
+    chars.forEach((c) => {
+      let skippedFirstDay = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (!isOn(`d_${c.id}_q${i}`)) skippedFirstDay++;
+        lsSet(`d_${c.id}_q${i}`, '0');
+      }
+      lsSet(`d_${c.id}_az`, '0');
+      if (applyRest) {
+        const extraDays = Math.max(0, days - 1);
+        const addRest = skippedFirstDay * 0.5 + extraDays * 2.5;
+        if (addRest > 0) {
+          const nextRest = Math.min(10, getRest(c.id) + addRest);
+          lsSet(`d_${c.id}_rest`, String(nextRest));
+        }
+      }
+    });
+    lsSet('last_daily_cycle', getDailyCycleKey());
+    render();
+  }
+
+  function resetWeeklyOnly() {
+    const chars = getChars();
+    WEEKLY_EXP.forEach((it) => lsSet(it.id, '0'));
+    chars.forEach((c) => {
+      WEEKLY_CHAR_ITEMS.forEach((it) => lsSet(`w_${c.id}_${it.id}`, '0'));
+    });
+    lsSet('last_weekly_cycle', getWeeklyCycleKey());
+  }
+
+  function openWeeklyResetSheet() {
+    sheetContent.innerHTML = `
+      <h3 class="sheet-title">주간 숙제 초기화</h3>
+      <p class="sheet-desc">원정대 주간 + 모든 캐릭터의 엔드 콘텐츠·프론티어·나침반·낙원·길드 체크를 한 번에 비워요. 일일 숙제와 1회 선행 체크는 그대로 남아요.</p>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="doWeekly">주간 숙제 초기화</button>
+        <button type="button" class="sheet-btn" id="cancelSheet">취소</button>
+      </div>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('doWeekly').onclick = () => {
+      resetWeeklyOnly();
+      closeSheet();
+      render();
+      showToast('주간 숙제를 모두 초기화했어요');
+    };
+    document.getElementById('cancelSheet').onclick = closeSheet;
+  }
+
+  function openCharSheet(c) {
+    const isNew = !c;
+    const cur = c || { id: 'c' + Date.now(), name: '', power: '', gold: false };
+    let goldFlag = !!cur.gold;
+    sheetContent.innerHTML = `
+      <h3 class="sheet-title">${isNew ? '캐릭터 추가' : '캐릭터 설정'}</h3>
+      <div class="field">
+        <label for="charNameInput">이름 / 직업</label>
+        <input id="charNameInput" type="text" placeholder="예: 본캐 블레이드" value="${esc(cur.name)}">
+      </div>
+      <div class="field">
+        <label for="charPowerInput">전투력 (선택)</label>
+        <input id="charPowerInput" type="text" placeholder="예: 12,340" value="${esc(cur.power)}">
+      </div>
+      <button type="button" class="switch-row" id="goldToggle">
+        <span>골드 획득 6캐릭 지정</span>
+        <span class="tag ${goldFlag ? 'ok' : ''}" id="goldToggleTag">${goldFlag ? '골드' : '귀속'}</span>
+      </button>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="saveCharBtn">${isNew ? '추가' : '저장'}</button>
+        ${!isNew ? '<button type="button" class="sheet-btn danger" id="delCharBtn">캐릭터 삭제</button>' : ''}
+        <button type="button" class="sheet-btn" id="cancelSheet">취소</button>
+      </div>
+    `;
+    backdrop.classList.remove('hidden');
+
+    document.getElementById('goldToggle').onclick = () => {
+      goldFlag = !goldFlag;
+      const t = document.getElementById('goldToggleTag');
+      t.textContent = goldFlag ? '골드' : '귀속';
+      t.className = 'tag ' + (goldFlag ? 'ok' : '');
+    };
+    document.getElementById('saveCharBtn').onclick = () => {
+      const name = document.getElementById('charNameInput').value.trim() || '새 캐릭터';
+      const power = document.getElementById('charPowerInput').value.trim();
+      const chars = getChars();
+      ensureCharsStored(chars);
+      if (isNew) {
+        const list = [...chars.map((x) => x.id), cur.id];
+        lsSet('chars_list', JSON.stringify(list));
+      }
+      lsSet(`char_${cur.id}_meta`, JSON.stringify({ name, power, gold: goldFlag }));
+      closeSheet();
+      render();
+      showToast(isNew ? `${name} 추가됐어요` : `${name} 저장됐어요`);
+    };
+    if (!isNew) {
+      document.getElementById('delCharBtn').onclick = () => {
+        const chars = getChars();
+        ensureCharsStored(chars);
+        const list = chars.map((x) => x.id).filter((id) => id !== cur.id);
+        lsSet('chars_list', JSON.stringify(list));
+        lsDel(`char_${cur.id}_meta`);
+        for (let i = 1; i <= 5; i++) lsDel(`d_${cur.id}_q${i}`);
+        lsDel(`d_${cur.id}_az`);
+        lsDel(`d_${cur.id}_rest`);
+        WEEKLY_CHAR_ITEMS.forEach((it) => lsDel(`w_${cur.id}_${it.id}`));
+        closeSheet();
+        render();
+        showToast(`${cur.name} 삭제했어요`);
+      };
+    }
+    document.getElementById('cancelSheet').onclick = closeSheet;
+  }
+
+  // Tabs (device-only state in sessionStorage)
+  function setTab(name) {
+    try { sessionStorage.setItem('loa_hw_tab', name); } catch {}
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.getElementById('tab-daily').classList.toggle('hidden', name !== 'daily');
+    document.getElementById('tab-weekly').classList.toggle('hidden', name !== 'weekly');
+    document.getElementById('tab-ref').classList.toggle('hidden', name !== 'ref');
+  }
+  document.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
+
+  document.getElementById('openDailyReset').onclick = openDailyResetSheet;
+  document.getElementById('openWeeklyReset').onclick = openWeeklyResetSheet;
+  document.getElementById('autoResetToggle').onclick = () => {
+    const next = isAutoResetOn() ? '0' : '1';
+    lsSet('auto_reset', next);
+    render();
+    showToast(next === '1' ? '06시 자동 초기화 켜짐' : '자동 초기화 꺼짐 (배너로 확인)');
+  };
+  document.getElementById('addCharBtnDaily').onclick = () => openCharSheet(null);
+  document.getElementById('addCharBtnWeekly').onclick = () => openCharSheet(null);
+
+  let startTab = 'daily';
+  try {
+    const saved = sessionStorage.getItem('loa_hw_tab');
+    if (saved === 'daily' || saved === 'weekly' || saved === 'ref') startTab = saved;
+  } catch {}
+  setTab(startTab);
+  applyAutoRolloverIfDue();
+  render();
+})();
+</script>
+</body>
+</html>
