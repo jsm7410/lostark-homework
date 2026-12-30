@@ -409,6 +409,17 @@ button, input, select {
 .tag.ok { background: var(--ok-bg); color: var(--ok); }
 .tag.warn { background: var(--warn-bg); color: var(--warn); }
 .tag.bad { background: var(--bad-bg); color: var(--bad); }
+.gold-toggle {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.gold-toggle:active { transform: scale(.94); }
+.gold-toggle:not(.ok) {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 
 .rep-bar {
   display: flex;
@@ -1561,6 +1572,7 @@ button, input, select {
 
   function render() {
     const chars = getChars();
+    const connected = isApiConnected();
     renderBannerAndCycle();
 
     // Daily expedition
@@ -1592,11 +1604,13 @@ button, input, select {
       top.innerHTML = `
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
-          ${c.gold ? '<span class="tag ok">골드</span>' : ''}
+          ${goldBadgeHtml(c, connected, false)}
           ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
           ${c.power ? `<span class="char-power">전투력 ${esc(fmtPowerText(c.power))}</span>` : ''}
         </div>
       `;
+      const goldBtnDaily = top.querySelector('.gold-toggle');
+      if (goldBtnDaily) goldBtnDaily.onclick = () => toggleCharGold(c);
       const tools = document.createElement('div');
       tools.className = 'char-tools';
 
@@ -1640,7 +1654,8 @@ button, input, select {
       editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
       editBtn.onclick = () => openCharSheet(c);
 
-      tools.append(allBtn, editBtn);
+      if (connected) tools.append(allBtn);
+      else tools.append(allBtn, editBtn);
       top.appendChild(tools);
       wrap.appendChild(top);
 
@@ -1750,12 +1765,14 @@ button, input, select {
       top.innerHTML = `
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
-          ${c.gold ? '<span class="tag ok">골드</span>' : '<span class="tag">귀속</span>'}
+          ${goldBadgeHtml(c, connected, true)}
           ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
           ${plan.hasPower ? `<span class="char-power">전투력 ${plan.power.toLocaleString()}</span>` : ''}
           <span class="char-power">${cDone}/${wReqItems.length}</span>
         </div>
       `;
+      const goldBtnWeekly = top.querySelector('.gold-toggle');
+      if (goldBtnWeekly) goldBtnWeekly.onclick = () => toggleCharGold(c);
       const tools = document.createElement('div');
       tools.className = 'char-tools';
 
@@ -1777,7 +1794,8 @@ button, input, select {
       editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
       editBtn.onclick = () => openCharSheet(c);
 
-      tools.append(allBtn, editBtn);
+      if (connected) tools.append(allBtn);
+      else tools.append(allBtn, editBtn);
       top.appendChild(tools);
       wrap.appendChild(top);
 
@@ -1832,6 +1850,23 @@ button, input, select {
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (ch) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  }
+
+  function goldBadgeHtml(c, connected, showRestTag) {
+    if (connected) {
+      return `<button type="button" class="tag gold-toggle${c.gold ? ' ok' : ''}" aria-pressed="${c.gold ? 'true' : 'false'}" aria-label="${esc(c.name)} 골드 캐릭터 여부 변경" title="눌러서 골드/귀속 변경">${c.gold ? '골드' : '귀속'}</button>`;
+    }
+    if (c.gold) return '<span class="tag ok">골드</span>';
+    return showRestTag ? '<span class="tag">귀속</span>' : '';
+  }
+
+  function toggleCharGold(c) {
+    const meta = {};
+    Object.keys(c).forEach((k) => { if (k !== 'id') meta[k] = c[k]; });
+    meta.gold = !c.gold;
+    lsSet(`char_${c.id}_meta`, JSON.stringify(meta));
+    render();
+    showToast(`${c.name} ${meta.gold ? '골드' : '귀속'} 캐릭터로 변경했어요`);
   }
 
   // Sheet helpers (no native confirm/alert!)
@@ -2056,6 +2091,10 @@ button, input, select {
     const connected = isApiConnected();
     if (btn) btn.classList.toggle('hidden', !connected);
     if (wRow) wRow.classList.toggle('hidden', !connected);
+    ['addCharBtnDaily', 'addCharBtnWeekly'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', connected);
+    });
     if (syncInFlight) {
       if (btn) {
         btn.disabled = true;
@@ -2093,7 +2132,7 @@ button, input, select {
     if (wRow && wStatus) {
       wRow.classList.toggle('error', isErr);
       const wParts = [lastText];
-      wParts.push(syncNotice ? syncNotice.text : intervalLabel(getIntervalMin()));
+      wParts.push(syncNotice ? (syncNotice.short || syncNotice.text) : intervalLabel(getIntervalMin()));
       wStatus.textContent = wParts.join(' · ');
     }
   }
@@ -2141,28 +2180,31 @@ button, input, select {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  function mergeApiChars(results) {
+  function mergeApiChars(results, opts) {
+    const prune = !(opts && opts.prune === false);
     const chars = getChars();
     ensureCharsStored(chars);
-    const list = chars.map((c) => c.id);
-    const usedIds = new Set(list);
+    const usedIds = new Set(chars.map((c) => c.id));
     const byName = new Map();
     chars.forEach((c) => {
       const k = String(c.name || '').trim();
       if (k && !byName.has(k)) byName.set(k, c);
     });
-    let updated = 0;
+    const keepIds = [];
     const fresh = [];
+    let updated = 0;
     results.forEach((r) => {
       const key = String(r.name || '').trim();
       if (!key) return;
       const ex = byName.get(key);
       if (ex) {
+        if (keepIds.includes(ex.id)) return;
         const meta = {};
         Object.keys(ex).forEach((k) => { if (k !== 'id') meta[k] = ex[k]; });
         if (r.power !== null) meta.power = String(r.power);
         if (r.cls) meta.cls = r.cls;
         lsSet(`char_${ex.id}_meta`, JSON.stringify(meta));
+        keepIds.push(ex.id);
         updated++;
       } else {
         fresh.push(r);
@@ -2177,11 +2219,29 @@ button, input, select {
       const meta = { name: String(r.name).trim(), power: r.power !== null ? String(r.power) : '', gold: false };
       if (r.cls) meta.cls = r.cls;
       lsSet(`char_${id}_meta`, JSON.stringify(meta));
-      list.push(id);
+      keepIds.push(id);
       added++;
     });
-    if (added) lsSet('chars_list', JSON.stringify(list));
-    return { updated, added, total: results.length };
+    // 동기화 성공 시 API에서 받은 캐릭터만 남김 (부분 실패 시엔 기존 항목을 지우지 않음)
+    const keptSet = new Set(keepIds);
+    const finalIds = prune ? keepIds.slice() : keepIds.concat(chars.filter((c) => !keptSet.has(c.id)).map((c) => c.id));
+    lsSet('chars_list', JSON.stringify(finalIds));
+    const removed = chars.filter((c) => !finalIds.includes(c.id)).length;
+    // 골드 캐릭터가 하나도 없으면 전투력 상위 최대 6캐릭을 기본 골드로 지정
+    const finalChars = finalIds.map((id) => {
+      let m = {};
+      try { m = JSON.parse(lsGet(`char_${id}_meta`) || '{}') || {}; } catch {}
+      return { id, meta: m, gold: !!m.gold, power: parsePower(m.power) || 0 };
+    });
+    let defaultedGold = 0;
+    if (finalChars.length && !finalChars.some((c) => c.gold)) {
+      finalChars.slice().sort((a, b) => b.power - a.power || String(a.meta.name || '').localeCompare(String(b.meta.name || ''))).slice(0, 6).forEach((c) => {
+        c.meta.gold = true;
+        lsSet(`char_${c.id}_meta`, JSON.stringify(c.meta));
+        defaultedGold++;
+      });
+    }
+    return { updated, added, removed, total: results.length, defaultedGold };
   }
 
   async function runSync(opts) {
@@ -2234,11 +2294,13 @@ button, input, select {
         }
       }
       if (!results.length) throw (firstErr || apiErr('캐릭터 정보를 불러오지 못했어요.'));
-      const merged = mergeApiChars(results);
+      const merged = mergeApiChars(results, { prune: !firstErr });
       lsSet('api_last_sync', String(Date.now()));
       let msg = `${merged.total}캐릭 반영 완료`;
-      if (merged.added) msg += ` · 신규 ${merged.added} · 새로 추가된 캐릭터는 편집에서 골드 캐릭터 여부를 켜 주세요`;
-      syncNotice = { text: msg, isError: false };
+      if (merged.removed) msg += ` · 미동기화 ${merged.removed}개 제외`;
+      if (merged.added) msg += ` · 신규 ${merged.added}`;
+      if (merged.defaultedGold) msg += ` · 골드 상위 ${merged.defaultedGold}캐릭 자동 지정`;
+      syncNotice = { text: msg, short: msg, isError: false };
       render();
       showToast(`${merged.total}캐릭 반영 완료`);
     } catch (e) {
@@ -2325,14 +2387,14 @@ button, input, select {
       lsSet('api_interval_min', document.getElementById('apiAuto30').checked ? String(API_AUTO_MIN) : '0');
       syncNotice = null;
       closeSheet();
-      updateSyncUI();
+      render();
       runSync({ manual: true });
     };
     document.getElementById('apiClearBtn').onclick = () => {
       ['api_key', 'api_char', 'api_same_server', 'api_interval_min', 'api_last_sync'].forEach((k) => lsDel(k));
       syncNotice = null;
       closeSheet();
-      updateSyncUI();
+      render();
       showToast('API 연동을 해제했어요 (캐릭터·기록 유지)');
     };
     document.getElementById('cancelSheet').onclick = closeSheet;
