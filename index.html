@@ -1055,6 +1055,7 @@ button, input, select {
 .btn-sync:disabled { opacity: .65; cursor: default; }
 .btn-sync:disabled:active { transform: none; }
 .btn-sync .glyph { width: 15px; height: 15px; }
+.btn-sync.spinning .glyph { animation: sync-spin 900ms linear infinite; }
 .hero-sync-btns {
   display: flex;
   align-items: center;
@@ -1169,12 +1170,12 @@ button, input, select {
   padding: 4px 0 8px;
 }
 .hidden { display: none !important; }
-@media (max-width: 430px) {
+@media (max-width: 480px) {
   .hero { padding-left: 16px; padding-right: 16px; }
   .hero-sync-head { gap: 6px 4px; }
-  .hero-sync-status { flex: 1 1 auto; font-size: 12px; }
-  .hero-sync-btns { gap: 4px; }
-  .btn-sync { padding: 6px 8px; gap: 5px; }
+  .hero-sync-status { flex: 1 1 100%; font-size: 12px; }
+  .hero-sync-btns { gap: 5px; margin-left: auto; }
+  .btn-sync { padding: 6px 8px; gap: 5px; white-space: nowrap; }
   .btn-sync .glyph { width: 14px; height: 14px; }
 }
 </style>
@@ -1205,6 +1206,9 @@ button, input, select {
       <div class="hero-sync-head">
         <div class="hero-sync-status" id="syncStatus">API 미연동 · 수동 기록 중</div>
         <div class="hero-sync-btns">
+          <button type="button" class="btn-sync hidden" id="heroRefreshBtn" aria-label="API 갱신">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span>갱신</span>
+          </button>
           <button type="button" class="btn-sync" id="apiSettingsBtn">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-key"></use></svg><span>API 설정</span>
           </button>
@@ -2690,24 +2694,27 @@ button, input, select {
   function updateSyncUI() {
     const statusEl = document.getElementById('syncStatus');
     const btn = document.getElementById('weeklyRefreshBtn');
+    const heroBtn = document.getElementById('heroRefreshBtn');
     const wRow = document.getElementById('weeklySyncRow');
     const wStatus = document.getElementById('weeklySyncStatus');
     if (!statusEl) return;
     const accounts = loadApiAccounts();
     const connected = accounts.some((a) => accountConfigValid(a));
     if (btn) btn.classList.toggle('hidden', !connected);
+    if (heroBtn) heroBtn.classList.toggle('hidden', !connected);
     if (wRow) wRow.classList.toggle('hidden', !connected);
     ['addCharBtnDaily', 'addCharBtnWeekly'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', connected);
     });
     if (syncInFlight) {
-      if (btn) {
-        btn.disabled = true;
-        btn.classList.add('spinning');
-        (btn.querySelector('span') || btn).textContent = '갱신 중…';
-        btn.setAttribute('aria-busy', 'true');
-      }
+      [heroBtn, btn].forEach((b) => {
+        if (!b) return;
+        b.disabled = true;
+        b.classList.add('spinning');
+        (b.querySelector('span') || b).textContent = '갱신 중…';
+        b.setAttribute('aria-busy', 'true');
+      });
       statusEl.className = 'hero-sync-status';
       statusEl.textContent = '로스트아크 공식 API에서 캐릭터 정보를 불러오는 중…';
       if (wRow && wStatus) {
@@ -2716,12 +2723,13 @@ button, input, select {
       }
       return;
     }
-    if (btn) {
-      btn.disabled = false;
-      btn.classList.remove('spinning');
-      (btn.querySelector('span') || btn).textContent = '갱신';
-      btn.removeAttribute('aria-busy');
-    }
+    [heroBtn, btn].forEach((b) => {
+      if (!b) return;
+      b.disabled = false;
+      b.classList.remove('spinning');
+      (b.querySelector('span') || b).textContent = '갱신';
+      b.removeAttribute('aria-busy');
+    });
     if (!connected) {
       statusEl.className = 'hero-sync-status';
       statusEl.textContent = 'API 미연동 · 수동 기록 중';
@@ -3432,10 +3440,12 @@ button, input, select {
   };
   document.getElementById('addCharBtnDaily').onclick = () => openCharSheet(null);
   document.getElementById('addCharBtnWeekly').onclick = () => openCharSheet(null);
-  document.getElementById('weeklyRefreshBtn').onclick = () => {
+  const triggerManualSync = () => {
     if (!isApiConnected()) { openApiSheet(); return; }
     runSync({ manual: true });
   };
+  document.getElementById('weeklyRefreshBtn').onclick = triggerManualSync;
+  document.getElementById('heroRefreshBtn').onclick = triggerManualSync;
   document.getElementById('apiSettingsBtn').onclick = openApiSheet;
   const toggleOrderEditMode = () => { orderEditMode = !orderEditMode; render(); };
   document.getElementById('dailyOrderToggle').onclick = toggleOrderEditMode;
