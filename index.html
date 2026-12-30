@@ -2588,22 +2588,117 @@ button, input, select {
     try { return JSON.parse(lsGet(`char_${id}_meta`) || '{}') || {}; } catch { return {}; }
   }
 
+  function charRecordScore(c) {
+    const id = c.id;
+    let score = 0;
+    for (let i = 1; i <= 5; i++) {
+      if (isOn(`d_${id}_q${i}`)) score += 1;
+      if (isOn(`d_${id}_q${i}_r`)) score += 0.1;
+    }
+    if (isOn(`d_${id}_az`)) score += 1;
+    const rest = getRest(id);
+    if (rest > 0) score += rest;
+    WEEKLY_CHAR_ITEMS.forEach((it) => { if (isOn(`w_${id}_${it.id}`)) score += 1; });
+    return score;
+  }
+
+  function mergeCharRecords(fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return;
+    for (let i = 1; i <= 5; i++) {
+      if (isOn(`d_${fromId}_q${i}`) && !isOn(`d_${toId}_q${i}`)) {
+        lsSet(`d_${toId}_q${i}`, '1');
+        if (isOn(`d_${fromId}_q${i}_r`)) lsSet(`d_${toId}_q${i}_r`, '1');
+      }
+    }
+    const restFrom = getRest(fromId);
+    const restTo = getRest(toId);
+    if (restFrom > restTo) lsSet(`d_${toId}_rest`, String(restFrom));
+    if (isOn(`d_${fromId}_az`)) lsSet(`d_${toId}_az`, '1');
+    WEEKLY_CHAR_ITEMS.forEach((it) => {
+      if (isOn(`w_${fromId}_${it.id}`)) lsSet(`w_${toId}_${it.id}`, '1');
+    });
+  }
+
+  function dedupeChars() {
+    const raw = lsGet('chars_list');
+    const chars = getChars();
+    if (!raw || chars.length < 2) return { removed: 0 };
+    const activeIds = new Set(loadApiAccounts().filter(accountConfigValid).map((a) => a.id));
+    const groups = new Map();
+    chars.forEach((c) => {
+      const k = String(c.name || '').trim();
+      if (!k) return;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(c);
+    });
+    const keepByKey = new Map();
+    let hasDup = false;
+    groups.forEach((arr, k) => {
+      if (arr.length === 1) {
+        keepByKey.set(k, arr[0]);
+        return;
+      }
+      hasDup = true;
+      let best = arr[0];
+      let bestScore = null;
+      arr.forEach((c, idx) => {
+        const valid = c.accountId && activeIds.has(c.accountId) ? 1 : 0;
+        const rec = charRecordScore(c);
+        const power = parsePower(c.power) || 0;
+        const score = [valid, rec, power, -idx];
+        if (!bestScore) { best = c; bestScore = score; return; }
+        for (let i = 0; i < score.length; i++) {
+          if (score[i] > bestScore[i]) { best = c; bestScore = score; break; }
+          if (score[i] < bestScore[i]) break;
+        }
+      });
+      keepByKey.set(k, best);
+    });
+    if (!hasDup) return { removed: 0 };
+    const droppedIds = [];
+    chars.forEach((c) => {
+      const k = String(c.name || '').trim();
+      if (!k) return;
+      const best = keepByKey.get(k);
+      if (best && best.id !== c.id) {
+        mergeCharRecords(c.id, best.id);
+        droppedIds.push(c.id);
+      }
+    });
+    if (!droppedIds.length) return { removed: 0 };
+    const addedKeys = new Set();
+    const finalIds = [];
+    chars.forEach((c) => {
+      const k = String(c.name || '').trim();
+      if (!k) { finalIds.push(c.id); return; }
+      const best = keepByKey.get(k);
+      if (!best) { finalIds.push(c.id); return; }
+      if (addedKeys.has(k)) return;
+      addedKeys.add(k);
+      finalIds.push(best.id);
+    });
+    droppedIds.forEach((id) => deleteCharData(id));
+    lsSet('chars_list', JSON.stringify(finalIds));
+    return { removed: droppedIds.length };
+  }
+
   function mergeApiChars(results, opts) {
     const accId = opts && opts.accountId;
     const goldInitializedBefore = !!(opts && opts.goldInitialized);
+    ensureCharsStored(getChars());
+    dedupeChars();
     const chars = getChars();
-    ensureCharsStored(chars);
     const usedIds = new Set(chars.map((c) => c.id));
-    const accChars = chars.filter((c) => c.accountId === accId);
-    const firstSync = accChars.length === 0;
+    const activeIds = new Set(loadApiAccounts().filter(accountConfigValid).map((a) => a.id));
+    if (accId) activeIds.add(accId);
     const byName = new Map();
-    accChars.forEach((c) => {
-      const k = String(c.name || '').trim();
-      if (k && !byName.has(k)) byName.set(k, c);
-    });
-    // 연동 해제로 수동 전환된 같은 이름의 캐릭터가 있으면 새 중복을 만들지 말고 기록을 그대로 승계
-    chars.forEach((c) => {
-      if (c.accountId) return;
+    // 같은 이름은 accountId와 무관하게 전체 검색(같은 계정 → 미연동/고아 → 다른 활성 계정 순)
+    const matchPriority = (c) => {
+      if (c.accountId === accId) return 0;
+      if (!c.accountId || !activeIds.has(c.accountId)) return 1;
+      return 2;
+    };
+    chars.slice().sort((a, b) => matchPriority(a) - matchPriority(b)).forEach((c) => {
       const k = String(c.name || '').trim();
       if (k && !byName.has(k)) byName.set(k, c);
     });
@@ -2628,6 +2723,7 @@ button, input, select {
         fresh.push(r);
       }
     });
+    const matchedExistingIds = new Set(keepIds);
     fresh.sort((a, b) => (b.power || 0) - (a.power || 0) || String(a.name).localeCompare(String(b.name), 'ko'));
     let added = 0;
     const freshIds = [];
@@ -2647,17 +2743,16 @@ button, input, select {
       freshIds.push(id);
       added++;
     });
-    const dummyIdsToRemove = firstSync
-      ? chars.filter((c) => c.accountId !== accId && isInitialDummyChar(c)).map((c) => c.id)
-      : [];
-    dummyIdsToRemove.forEach((id) => deleteCharData(id));
-    const dummySet = new Set(dummyIdsToRemove);
-    const freshSet = new Set(freshIds);
+    // 동기화 성공 시: 이번에 반환된 캐릭터 + 다른 활성 API 계정 소속 캐릭터만 유지.
+    // 미연동(!accountId)·고아 accountId·기존 계정의 미동기화 캐릭터는 전부 제외한다.
+    const droppedIds = [];
     const existingFinalIds = chars.filter((c) => {
-      if (dummySet.has(c.id)) return false;
-      if (c.accountId === accId) return keepIds.includes(c.id) && !freshSet.has(c.id);
-      return true;
+      if (matchedExistingIds.has(c.id)) return true;
+      if (c.accountId && c.accountId !== accId && activeIds.has(c.accountId)) return true;
+      droppedIds.push(c.id);
+      return false;
     }).map((c) => c.id);
+    droppedIds.forEach((id) => deleteCharData(id));
     let finalIds;
     if (isManualOrderOn()) {
       // 수동 순서 보존: 기존 캐릭터 순서는 그대로 두고 새 캐릭터만 전투력순으로 맨 뒤에 추가
@@ -2776,6 +2871,7 @@ button, input, select {
         const targetLabel = accountLabel(target, idx >= 0 ? idx : 0);
         try {
           const res = await syncAccount(target);
+          dedupeChars();
           const now = Date.now();
           accounts = loadApiAccounts().map((a) => a.id === accId
             ? { ...a, lastSync: now, lastStatus: res.msg, lastError: false, goldInitialized: res.goldInitialized }
@@ -3137,6 +3233,7 @@ button, input, select {
   document.getElementById('weeklyAutoSortBtn').onclick = resetAutoOrder;
 
   migrateLegacyApiData();
+  dedupeChars();
   loadAccountFilter();
   let startTab = 'daily';
   try {
