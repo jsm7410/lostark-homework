@@ -3009,9 +3009,6 @@ button, input, select {
   function openApiAccountForm(existing) {
     const isEdit = !!existing;
     const accounts = loadApiAccounts();
-    const fallbackAcc = accounts.find((a) => a.id !== (existing && existing.id) && accountConfigValid(a));
-    const hasFallback = !isEdit && !!fallbackAcc;
-    const fallbackLabel = fallbackAcc ? accountLabel(fallbackAcc, accounts.indexOf(fallbackAcc)) : '';
     const cur = existing || {
       id: newAccountId(), label: '', key: '', repChar: '', sameServer: true, auto30m: true,
       lastSync: 0, lastStatus: '', lastError: false, goldInitialized: false
@@ -3024,16 +3021,12 @@ button, input, select {
         <input id="apiLabelInput" type="text" autocomplete="off" spellcheck="false" placeholder="예: 본계정, 부계정" value="${esc(cur.label || '')}">
       </div>
       <div class="field">
-        <label for="apiKeyInput">API 키 (JWT)${hasFallback ? ' — 비워두면 기존 계정 키 사용' : ''}</label>
+        <label for="apiKeyInput">API 키 (JWT)</label>
         <div class="secret-row">
-          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="${hasFallback ? `${esc(fallbackLabel)} 계정 키를 그대로 사용` : '발급받은 JWT 붙여넣기'}" value="${esc(isEdit ? cleanApiKey(cur.key) : '')}">
+          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="발급받은 JWT 붙여넣기" value="${esc(isEdit ? cleanApiKey(cur.key) : '')}">
           <button type="button" class="secret-toggle" id="apiKeyToggle" aria-label="API 키 보기">보기</button>
         </div>
       </div>
-      ${hasFallback ? `<label class="switch-row check-row-inline" for="apiUseExisting">
-        <input type="checkbox" id="apiUseExisting" checked>
-        <span>기존 계정 키 사용 (${esc(fallbackLabel)})</span>
-      </label>` : ''}
       <div class="field">
         <label for="apiCharInput">대표 캐릭터명</label>
         <input id="apiCharInput" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대표 캐릭터 닉네임" value="${esc(cur.repChar || '')}">
@@ -3054,18 +3047,6 @@ button, input, select {
     backdrop.classList.remove('hidden');
     const keyInput = document.getElementById('apiKeyInput');
     const keyToggle = document.getElementById('apiKeyToggle');
-    const useExisting = document.getElementById('apiUseExisting');
-    const syncKeyInputState = () => {
-      if (!useExisting) return;
-      const use = useExisting.checked;
-      keyInput.disabled = use;
-      keyInput.style.opacity = use ? '.55' : '1';
-      if (use) keyInput.value = '';
-    };
-    if (useExisting) {
-      useExisting.onchange = syncKeyInputState;
-      syncKeyInputState();
-    }
     keyToggle.onclick = () => {
       const show = keyInput.type === 'password';
       keyInput.type = show ? 'text' : 'password';
@@ -3075,9 +3056,8 @@ button, input, select {
     document.getElementById('apiSaveBtn').onclick = () => {
       const label = document.getElementById('apiLabelInput').value.trim();
       const charName = document.getElementById('apiCharInput').value.trim();
-      let key = cleanApiKey(keyInput.value);
-      if (hasFallback && !key) key = cleanApiKey(fallbackAcc.key);
-      if (!key) { showToast('API 키를 입력해 주세요'); keyInput.focus(); return; }
+      const key = cleanApiKey(keyInput.value);
+      if (!key) { showToast('API 키를 입력해 주세요.'); keyInput.focus(); return; }
       if (!charName) { showToast('대표 캐릭터명을 입력해 주세요'); document.getElementById('apiCharInput').focus(); return; }
       const nextAcc = {
         id: cur.id,
