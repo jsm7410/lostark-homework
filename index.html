@@ -2568,6 +2568,12 @@ button, input, select {
       const k = String(c.name || '').trim();
       if (k && !byName.has(k)) byName.set(k, c);
     });
+    // 연동 해제로 수동 전환된 같은 이름의 캐릭터가 있으면 새 중복을 만들지 말고 기록을 그대로 승계
+    chars.forEach((c) => {
+      if (c.accountId) return;
+      const k = String(c.name || '').trim();
+      if (k && !byName.has(k)) byName.set(k, c);
+    });
     const keepIds = [];
     const fresh = [];
     let updated = 0;
