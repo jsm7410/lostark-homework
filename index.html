@@ -758,6 +758,122 @@ button, input, select {
 .sheet-btn:active { transform: scale(.98); }
 .sheet-btn.primary { background: var(--key); color: var(--on-key); }
 .sheet-btn.danger { background: var(--bad-bg); color: var(--bad); }
+.sheet-btn:disabled { opacity: .45; cursor: default; }
+.sheet-btn:disabled:active { transform: none; }
+.sheet {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.sheet-desc a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.sheet-note {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.field input[type="password"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+}
+.field input[type="password"]:focus { box-shadow: 0 0 0 2px var(--key); }
+.secret-row { display: flex; gap: 6px; align-items: stretch; }
+.secret-row input { flex: 1; }
+.secret-toggle {
+  flex: none;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.secret-toggle:active { transform: scale(.97); }
+.check-row-inline {
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.check-row-inline input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+.check-row-inline input[type="checkbox"]:checked {
+  background: var(--key);
+  border-color: var(--key);
+}
+.check-row-inline input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid var(--on-key);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.hero-sync {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hero-sync-btns {
+  display: flex;
+  gap: 8px;
+}
+.btn-sync {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--radius-part);
+  padding: 8px 10px;
+  background: rgb(255 255 255 / .16);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.btn-sync:active { transform: scale(.97); }
+.btn-sync.primary { background: #FFFFFF; color: #111214; }
+.btn-sync:disabled { opacity: .65; cursor: default; }
+.btn-sync:disabled:active { transform: none; }
+.btn-sync .glyph { width: 16px; height: 16px; }
+.btn-sync.spinning .glyph { animation: sync-spin 900ms linear infinite; }
+@keyframes sync-spin { to { transform: rotate(360deg); } }
+.hero-sync-status {
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / .78);
+  min-height: 17px;
+}
+.hero-sync-status.error { color: #FCA5A5; }
 
 .toast {
   position: fixed;
@@ -794,6 +910,8 @@ button, input, select {
   <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
   <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   <symbol id="glyph-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="glyph-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></symbol>
+  <symbol id="glyph-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
 </svg>
 <div class="app">
   <header class="hero">
@@ -802,6 +920,18 @@ button, input, select {
         <h1 class="hero-title">로아 2부 숙제</h1>
         <p class="hero-sub">12/23 업데이트 · 12/30 패치 반영 · <span id="cycleLabel">확인 중</span></p>
       </div>
+    </div>
+
+    <div class="hero-sync">
+      <div class="hero-sync-btns">
+        <button type="button" class="btn-sync primary" id="syncBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span>동기화</span>
+        </button>
+        <button type="button" class="btn-sync" id="apiSettingsBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-key"></use></svg><span>API 설정</span>
+        </button>
+      </div>
+      <div class="hero-sync-status" id="syncStatus">API 미연동 · 수동 기록 중</div>
     </div>
 
     <div class="hero-stats">
@@ -1081,10 +1211,22 @@ button, input, select {
   ];
 
   function parsePower(raw) {
-    const digits = String(raw || '').replace(/[^0-9]/g, '');
-    if (!digits) return null;
-    const n = parseInt(digits, 10);
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === 'number') {
+      const n = Math.floor(raw);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+    // "5,712.89" → 5712 (쉼표 제거 + 소수점 정상 파싱)
+    const s = String(raw).replace(/,/g, '').trim();
+    const m = s.match(/\d+(?:\.\d+)?/);
+    if (!m) return null;
+    const n = Math.floor(parseFloat(m[0]));
     return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function fmtPowerText(raw) {
+    const n = parsePower(raw);
+    return n === null ? String(raw || '') : n.toLocaleString();
   }
 
   function fmtGoldShort(g) {
@@ -1402,7 +1544,8 @@ button, input, select {
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
           ${c.gold ? '<span class="tag ok">골드</span>' : ''}
-          ${c.power ? `<span class="char-power">전투력 ${esc(c.power)}</span>` : ''}
+          ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
+          ${c.power ? `<span class="char-power">전투력 ${esc(fmtPowerText(c.power))}</span>` : ''}
         </div>
       `;
       const tools = document.createElement('div');
@@ -1559,6 +1702,7 @@ button, input, select {
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
           ${c.gold ? '<span class="tag ok">골드</span>' : '<span class="tag">귀속</span>'}
+          ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
           ${plan.hasPower ? `<span class="char-power">전투력 ${plan.power.toLocaleString()}</span>` : ''}
           <span class="char-power">${cDone}/${wReqItems.length}</span>
         </div>
@@ -1634,6 +1778,7 @@ button, input, select {
     document.getElementById('weeklyPct').textContent = String(wPct);
     document.getElementById('weeklyCountText').textContent = `${wDone}/${wTotal}`;
     document.getElementById('weeklyBar').style.width = `${wPct}%`;
+    updateSyncUI();
   }
 
   function esc(s) {
@@ -1781,7 +1926,7 @@ button, input, select {
         const list = [...chars.map((x) => x.id), cur.id];
         lsSet('chars_list', JSON.stringify(list));
       }
-      lsSet(`char_${cur.id}_meta`, JSON.stringify({ name, power, gold: goldFlag }));
+      lsSet(`char_${cur.id}_meta`, JSON.stringify(Object.assign({ name, power, gold: goldFlag }, cur.cls ? { cls: cur.cls } : {})));
       closeSheet();
       render();
       showToast(isNew ? `${name} 추가됐어요` : `${name} 저장됐어요`);
@@ -1808,6 +1953,318 @@ button, input, select {
     document.getElementById('cancelSheet').onclick = closeSheet;
   }
 
+  // ── Lost Ark Open API sync (optional) ─────────────────────────────
+  const API_BASE = 'https://developer-lostark.game.onstove.com';
+  const API_AUTO_MIN = 30;
+  let syncInFlight = false;
+  let syncNotice = null; // { text, isError }
+
+  function cleanApiKey(raw) {
+    let k = String(raw == null ? '' : raw);
+    for (let i = 0; i < 3; i++) {
+      k = k.trim().replace(/^["'`]+|["'`]+$/g, '').trim();
+    }
+    k = k.replace(/^bearer[\s:]+/i, '').trim();
+    k = k.replace(/^["'`]+|["'`]+$/g, '').trim();
+    return k;
+  }
+
+  function getIntervalMin() {
+    const raw = lsGet('api_interval_min');
+    if (raw === null || raw === '') return API_AUTO_MIN;
+    const n = parseInt(raw, 10);
+    return Number.isFinite(n) && n >= 0 ? n : API_AUTO_MIN;
+  }
+
+  function intervalLabel(min) {
+    if (!(min > 0)) return '자동 갱신 꺼짐';
+    if (min === API_AUTO_MIN) return '30분마다 자동';
+    if (min % 60 === 0) return `${min / 60}시간마다 자동`;
+    return `${min}분마다 자동`;
+  }
+
+  function fmtSyncTime(ts) {
+    const diff = Date.now() - ts;
+    if (diff >= 0 && diff < 60000) return '방금';
+    const k = new Date(ts + 9 * 3600000);
+    const hh = String(k.getUTCHours()).padStart(2, '0');
+    const mm = String(k.getUTCMinutes()).padStart(2, '0');
+    const nowK = getKstNow();
+    const sameDay = k.getUTCFullYear() === nowK.getFullYear() && k.getUTCMonth() === nowK.getMonth() && k.getUTCDate() === nowK.getDate();
+    return sameDay ? `${hh}:${mm}` : `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${hh}:${mm}`;
+  }
+
+  function updateSyncUI() {
+    const btn = document.getElementById('syncBtn');
+    const statusEl = document.getElementById('syncStatus');
+    if (!btn || !statusEl) return;
+    const label = btn.querySelector('span') || btn;
+    if (syncInFlight) {
+      btn.disabled = true;
+      btn.classList.add('spinning');
+      label.textContent = '동기화 중…';
+      statusEl.className = 'hero-sync-status';
+      statusEl.textContent = '로스트아크 공식 API에서 캐릭터 정보를 불러오는 중…';
+      return;
+    }
+    btn.disabled = false;
+    btn.classList.remove('spinning');
+    label.textContent = '동기화';
+    const key = cleanApiKey(lsGet('api_key'));
+    const charName = (lsGet('api_char') || '').trim();
+    if (!key || !charName) {
+      statusEl.className = 'hero-sync-status';
+      statusEl.textContent = 'API 미연동 · 수동 기록 중 (API 설정에서 연동)';
+      return;
+    }
+    const last = Number(lsGet('api_last_sync')) || 0;
+    const parts = [last ? `마지막 동기화 ${fmtSyncTime(last)}` : '마지막 동기화 없음'];
+    if (syncNotice) parts.push(syncNotice.text);
+    parts.push(intervalLabel(getIntervalMin()));
+    statusEl.className = 'hero-sync-status' + (syncNotice && syncNotice.isError ? ' error' : '');
+    statusEl.textContent = parts.join(' · ');
+  }
+
+  function apiStatusMessage(status) {
+    if (status === 401 || status === 403) return 'API 키가 올바르지 않거나 폐기되었습니다.';
+    if (status === 404) return '캐릭터를 찾을 수 없습니다. 닉네임 철자를 확인해 주세요.';
+    if (status === 429) return '요청 제한(분당 100회) 초과 — 1분 후 다시 시도해 주세요.';
+    if (status === 503) return '로스트아크 공식 API 점검 중입니다. (수요일 정기점검 등)';
+    return `API 요청에 실패했어요 (HTTP ${status}).`;
+  }
+
+  function apiErr(msg) {
+    const e = new Error(msg);
+    e.apiMessage = msg;
+    return e;
+  }
+
+  // CORS: Authorization 헤더만 전송 (Accept 헤더를 넣으면 프리플라이트에서 막힘)
+  async function apiFetch(path, key) {
+    return fetch(API_BASE + path, {
+      method: 'GET',
+      headers: { Authorization: 'bearer ' + key }
+    });
+  }
+
+  async function apiGetJson(path, key) {
+    let res;
+    try {
+      res = await apiFetch(path, key);
+    } catch (e) {
+      throw apiErr('연결 실패 — 네트워크 상태나 브라우저 차단을 확인해 주세요.');
+    }
+    if (!res || !res.ok) {
+      throw apiErr(apiStatusMessage(res ? res.status : 0));
+    }
+    try {
+      return await res.json();
+    } catch (e) {
+      throw apiErr('API 응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function mergeApiChars(results) {
+    const chars = getChars();
+    ensureCharsStored(chars);
+    const list = chars.map((c) => c.id);
+    const usedIds = new Set(list);
+    const byName = new Map();
+    chars.forEach((c) => {
+      const k = String(c.name || '').trim();
+      if (k && !byName.has(k)) byName.set(k, c);
+    });
+    let updated = 0;
+    const fresh = [];
+    results.forEach((r) => {
+      const key = String(r.name || '').trim();
+      if (!key) return;
+      const ex = byName.get(key);
+      if (ex) {
+        const meta = {};
+        Object.keys(ex).forEach((k) => { if (k !== 'id') meta[k] = ex[k]; });
+        if (r.power !== null) meta.power = String(r.power);
+        if (r.cls) meta.cls = r.cls;
+        lsSet(`char_${ex.id}_meta`, JSON.stringify(meta));
+        updated++;
+      } else {
+        fresh.push(r);
+      }
+    });
+    fresh.sort((a, b) => (b.power || 0) - (a.power || 0) || String(a.name).localeCompare(String(b.name)));
+    let added = 0;
+    fresh.forEach((r) => {
+      let id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      while (usedIds.has(id)) id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      usedIds.add(id);
+      const meta = { name: String(r.name).trim(), power: r.power !== null ? String(r.power) : '', gold: false };
+      if (r.cls) meta.cls = r.cls;
+      lsSet(`char_${id}_meta`, JSON.stringify(meta));
+      list.push(id);
+      added++;
+    });
+    if (added) lsSet('chars_list', JSON.stringify(list));
+    return { updated, added, total: results.length };
+  }
+
+  async function runSync(opts) {
+    const manual = !!(opts && opts.manual);
+    if (syncInFlight) return;
+    const key = cleanApiKey(lsGet('api_key'));
+    const charName = (lsGet('api_char') || '').trim();
+    if (!key || !charName) {
+      if (manual) openApiSheet();
+      else updateSyncUI();
+      return;
+    }
+    syncInFlight = true;
+    syncNotice = null;
+    updateSyncUI();
+    try {
+      const sibRaw = await apiGetJson(`/characters/${encodeURIComponent(charName)}/siblings`, key);
+      let siblings = Array.isArray(sibRaw)
+        ? sibRaw.filter((s) => s && typeof s.CharacterName === 'string' && s.CharacterName.trim())
+        : [];
+      let rep = siblings.find((s) => s.CharacterName.trim() === charName) || null;
+      if (!siblings.length) {
+        rep = { CharacterName: charName, ServerName: null, CharacterClassName: null };
+        siblings = [rep];
+      } else if (!rep) {
+        rep = { CharacterName: charName, ServerName: null, CharacterClassName: null };
+        siblings.unshift(rep);
+      }
+      const sameServerOnly = lsGet('api_same_server') === '1';
+      const targets = (sameServerOnly && rep.ServerName)
+        ? siblings.filter((s) => s === rep || s.ServerName === rep.ServerName)
+        : siblings;
+      const results = [];
+      let firstErr = null;
+      for (let i = 0; i < targets.length; i++) {
+        const s = targets[i];
+        const nm = s.CharacterName.trim();
+        if (i > 0) await sleep(100);
+        try {
+          const prof = await apiGetJson(`/armories/characters/${encodeURIComponent(nm)}/profiles`, key);
+          results.push({
+            name: nm,
+            power: parsePower(prof && prof.CombatPower),
+            cls: (prof && (prof.CharacterClassName || s.CharacterClassName)) || '',
+            server: (prof && prof.ServerName) || s.ServerName || ''
+          });
+        } catch (e) {
+          if (s === rep) throw e;
+          if (!firstErr) firstErr = e;
+        }
+      }
+      if (!results.length) throw (firstErr || apiErr('캐릭터 정보를 불러오지 못했어요.'));
+      const merged = mergeApiChars(results);
+      lsSet('api_last_sync', String(Date.now()));
+      let msg = `${merged.total}캐릭 반영 완료`;
+      if (merged.added) msg += ` · 신규 ${merged.added} · 새로 추가된 캐릭터는 편집에서 골드 캐릭터 여부를 켜 주세요`;
+      syncNotice = { text: msg, isError: false };
+      render();
+      showToast(`${merged.total}캐릭 반영 완료`);
+    } catch (e) {
+      const msg = (e && e.apiMessage) || (e && e.message) || '동기화 중 오류가 발생했어요.';
+      lsSet('api_last_sync', String(Date.now()));
+      syncNotice = { text: msg, isError: true };
+      updateSyncUI();
+      showToast(msg);
+    } finally {
+      syncInFlight = false;
+      updateSyncUI();
+    }
+  }
+
+  function isAutoSyncDue(now) {
+    if (syncInFlight) return false;
+    if (!cleanApiKey(lsGet('api_key'))) return false;
+    if (!(lsGet('api_char') || '').trim()) return false;
+    const interval = getIntervalMin();
+    if (!(interval > 0)) return false;
+    const last = Number(lsGet('api_last_sync')) || 0;
+    return (now || Date.now()) - last >= interval * 60000;
+  }
+
+  function autoSyncCheck() {
+    if (isAutoSyncDue()) runSync({ manual: false });
+  }
+
+  function openApiSheet() {
+    const curKey = cleanApiKey(lsGet('api_key'));
+    const curChar = (lsGet('api_char') || '').trim();
+    const sameRaw = lsGet('api_same_server');
+    const sameServer = sameRaw === null ? true : sameRaw === '1';
+    const autoOn = getIntervalMin() > 0;
+    sheetContent.innerHTML = `
+      <h3 class="sheet-title">API 연동 설정</h3>
+      <p class="sheet-desc">로스트아크 공식 Open API로 캐릭터 전투력을 자동으로 불러와요.<br>
+        1) <a href="https://developer-lostark.game.onstove.com" target="_blank" rel="noopener">developer-lostark.game.onstove.com</a> 로그인<br>
+        2) MY CLIENTS → 무료 API KEY 발급 (별도 만료 없음)<br>
+        3) 발급받은 키를 아래에 붙여넣기</p>
+      <p class="sheet-note">키와 기록은 이 브라우저에만 저장되며, 별도 서버로 전송되지 않고 로아 공식 API만 직접 호출합니다.</p>
+      <div class="field">
+        <label for="apiKeyInput">API 키 (JWT)</label>
+        <div class="secret-row">
+          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="발급받은 JWT 붙여넣기" value="${esc(curKey)}">
+          <button type="button" class="secret-toggle" id="apiKeyToggle" aria-label="API 키 보기">보기</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="apiCharInput">대표 캐릭터명</label>
+        <input id="apiCharInput" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대표 캐릭터 닉네임" value="${esc(curChar)}">
+      </div>
+      <label class="switch-row check-row-inline" for="apiSameServer">
+        <input type="checkbox" id="apiSameServer"${sameServer ? ' checked' : ''}>
+        <span>대표 캐릭터와 같은 서버만 불러오기</span>
+      </label>
+      <label class="switch-row check-row-inline" for="apiAuto30">
+        <input type="checkbox" id="apiAuto30"${autoOn ? ' checked' : ''}>
+        <span>30분마다 자동 갱신</span>
+      </label>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="apiSaveBtn">저장하고 동기화</button>
+        <button type="button" class="sheet-btn danger" id="apiClearBtn"${curKey ? '' : ' disabled'}>연동 해제(키 삭제)</button>
+        <button type="button" class="sheet-btn" id="cancelSheet">닫기</button>
+      </div>
+    `;
+    backdrop.classList.remove('hidden');
+    const keyInput = document.getElementById('apiKeyInput');
+    const keyToggle = document.getElementById('apiKeyToggle');
+    keyToggle.onclick = () => {
+      const show = keyInput.type === 'password';
+      keyInput.type = show ? 'text' : 'password';
+      keyToggle.textContent = show ? '숨김' : '보기';
+      keyToggle.setAttribute('aria-label', show ? 'API 키 숨기기' : 'API 키 보기');
+    };
+    document.getElementById('apiSaveBtn').onclick = () => {
+      const key = cleanApiKey(keyInput.value);
+      const charName = document.getElementById('apiCharInput').value.trim();
+      if (!key) { showToast('API 키를 입력해 주세요'); keyInput.focus(); return; }
+      if (!charName) { showToast('대표 캐릭터명을 입력해 주세요'); document.getElementById('apiCharInput').focus(); return; }
+      lsSet('api_key', key);
+      lsSet('api_char', charName);
+      lsSet('api_same_server', document.getElementById('apiSameServer').checked ? '1' : '0');
+      lsSet('api_interval_min', document.getElementById('apiAuto30').checked ? String(API_AUTO_MIN) : '0');
+      syncNotice = null;
+      closeSheet();
+      updateSyncUI();
+      runSync({ manual: true });
+    };
+    document.getElementById('apiClearBtn').onclick = () => {
+      ['api_key', 'api_char', 'api_same_server', 'api_interval_min', 'api_last_sync'].forEach((k) => lsDel(k));
+      syncNotice = null;
+      closeSheet();
+      updateSyncUI();
+      showToast('API 연동을 해제했어요 (캐릭터·기록 유지)');
+    };
+    document.getElementById('cancelSheet').onclick = closeSheet;
+  }
+
   // Tabs (device-only state in sessionStorage)
   function setTab(name) {
     try { sessionStorage.setItem('loa_hw_tab', name); } catch {}
@@ -1828,6 +2285,13 @@ button, input, select {
   };
   document.getElementById('addCharBtnDaily').onclick = () => openCharSheet(null);
   document.getElementById('addCharBtnWeekly').onclick = () => openCharSheet(null);
+  document.getElementById('syncBtn').onclick = () => {
+    const key = cleanApiKey(lsGet('api_key'));
+    const charName = (lsGet('api_char') || '').trim();
+    if (!key || !charName) { openApiSheet(); return; }
+    runSync({ manual: true });
+  };
+  document.getElementById('apiSettingsBtn').onclick = openApiSheet;
 
   let startTab = 'daily';
   try {
@@ -1837,6 +2301,11 @@ button, input, select {
   setTab(startTab);
   applyAutoRolloverIfDue();
   render();
+  autoSyncCheck();
+  setInterval(autoSyncCheck, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) autoSyncCheck();
+  });
 })();
 </script>
 </body>
