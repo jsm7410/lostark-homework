@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>로아 2부 숙제</title>
+<title>로아 숙제</title>
 <script>
 (function () {
   var t = null;
@@ -250,9 +250,7 @@ button, input, select {
   background: var(--card);
   border-radius: var(--radius-pill);
   padding: 5px;
-  position: sticky;
-  top: 8px;
-  z-index: 20;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .06);
 }
 .tab-btn {
   min-height: 44px;
@@ -1234,6 +1232,111 @@ button, input, select {
   .btn-sync { padding: 6px 8px; gap: 5px; white-space: nowrap; }
   .btn-sync .glyph { width: 14px; height: 14px; }
 }
+
+/* ── 일일·주간 통합 시안 (preview) ── */
+.app { max-width: 1180px; }
+.tabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  margin: 0 -16px;
+  padding: 8px 16px 10px;
+  background: var(--ground);
+  transition: box-shadow 160ms ease-out;
+}
+.tabs-sticky::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+.tabs-sticky.is-stuck { box-shadow: 0 10px 16px -14px rgb(0 0 0 / .4); }
+.tabs-sticky.is-stuck::after { opacity: .5; }
+.tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 520px);
+}
+.unified-grid { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin: 0 0 6px;
+  flex-wrap: wrap;
+}
+.group-head-left { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+.group-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+.group-count { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+.group-note { font-size: 11.5px; color: var(--quiet); text-align: right; line-height: 1.35; }
+.section-divider { border: 0; border-top: 1px solid var(--line); margin: 14px 0 12px; opacity: .55; }
+.compact-note { margin: -2px 0 6px; font-size: 11.5px; }
+.common-card .check-list { gap: 0; }
+.common-card .check-row { min-height: 46px; padding-top: 7px; padding-bottom: 7px; }
+.common-card .row-title { font-size: 14.5px; }
+.common-card .row-desc { font-size: 11.5px; }
+.char-card { padding-bottom: 16px; }
+.char-card .card-head { flex-wrap: wrap; }
+.char-card .card-head-tools { margin-left: auto; }
+.char-card .rep-bar.compact { padding: 8px 11px; margin-bottom: 10px; font-size: 12.5px; }
+.char-card .gold-guide { margin-bottom: 4px; }
+.char-card .note-line { margin-bottom: 8px; }
+.char-progress { font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.char-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.char-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.char-sec-title { font-size: 12px; font-weight: 700; color: var(--quiet); letter-spacing: .01em; }
+.mini-btn.sec-all { min-height: 30px; min-width: 52px; padding: 4px 10px; font-size: 11.5px; }
+.char-divider { width: 100%; height: 0; border: 0; border-top: 1px solid var(--line); margin: 2px 0; opacity: .55; }
+.char-item { gap: 8px; padding: 12px; }
+.char-item .char-top { flex-wrap: nowrap; align-items: flex-start; }
+.char-item .char-info { flex: 1 1 auto; min-width: 0; }
+.char-item .char-tools { flex: 0 0 auto; }
+.char-item .q-grid { gap: 6px; }
+.char-item .w-grid { gap: 6px; }
+.char-item .char-bottom { justify-content: flex-start; }
+@media (min-width: 960px) {
+  .unified-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, .82fr) minmax(0, 1.5fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .common-card {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .common-card::-webkit-scrollbar { width: 6px; }
+  .common-card::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+  .common-card::-webkit-scrollbar-track { background: transparent; }
+}
+@media (max-width: 959px) {
+  .common-card { position: static; max-height: none; }
+}
+@media (max-width: 480px) {
+  .char-card .card-head { align-items: flex-start; }
+  .char-card .card-head-tools { gap: 5px; }
+  .char-info { gap: 5px 7px; }
+  .group-head { align-items: flex-start; }
+  .group-note { text-align: left; }
+  .char-tools { gap: 3px; }
+  .char-item { padding: 11px 10px; }
+  .char-item .q-grid { gap: 5px; }
+  .char-item .w-grid { gap: 5px; }
+  .w-pill.end-slot { padding-left: 6px; padding-right: 6px; }
+}
 </style>
 </head>
 <body>
@@ -1253,7 +1356,7 @@ button, input, select {
   <header class="hero">
     <div class="hero-top">
       <div>
-        <h1 class="hero-title">로아 2부 숙제</h1>
+        <h1 class="hero-title">로아 숙제</h1>
         <p class="hero-sub">12/23 업데이트 · 12/30 패치 반영 · <span id="cycleLabel">확인 중</span></p>
       </div>
     </div>
@@ -1310,100 +1413,69 @@ button, input, select {
     <div class="cycle-banner-btns" id="cycleBannerBtns"></div>
   </div>
 
-  <nav class="tabs" role="tablist">
-    <button type="button" class="tab-btn active" data-tab="daily">일일 숙제</button>
-    <button type="button" class="tab-btn" data-tab="weekly">주간 숙제</button>
-    <button type="button" class="tab-btn" data-tab="ref">참고 · 일정</button>
-  </nav>
+  <div class="tabs-sticky" id="tabsSticky">
+    <nav class="tabs" role="tablist" aria-label="숙제 화면">
+      <button type="button" class="tab-btn active" data-tab="tasks">숙제</button>
+      <button type="button" class="tab-btn" data-tab="ref">참고 · 일정</button>
+    </nav>
+  </div>
 
-  <!-- DAILY TAB -->
-  <section id="tab-daily" class="grid-main">
-    <div class="grid-two">
-      <div class="card">
+  <!-- TASKS TAB: 일일 + 주간 통합 -->
+  <section id="tab-tasks" class="grid-main">
+    <div class="unified-grid">
+      <div class="card common-card">
         <div class="card-head">
           <h2 class="card-title">원정대 공통</h2>
-          <span class="card-meta" id="dExpMeta">0/7</span>
         </div>
-        <p class="note-line">매일 오전 6시 초기화. 줄 전체를 눌러 체크하세요.</p>
-        <div class="check-list" id="dailyExpList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">캐릭터별 모험가 의뢰</h2>
-          <div class="card-head-tools">
-            <span class="card-meta" id="dCharMeta">0/30</span>
-            <button type="button" class="btn-order" id="dailyOrderToggle" aria-pressed="false">순서</button>
+        <div class="group-head">
+          <div class="group-head-left">
+            <h3 class="group-title">일일</h3>
+            <span class="group-count" id="dExpMeta">0/7</span>
           </div>
+          <span class="group-note">매일 오전 6시 초기화 · 줄 전체 클릭</span>
         </div>
-        <div class="order-bar hidden" id="dailyOrderBar">
-          <span class="order-hint">▲▼로 순서를 바꿔요</span>
-          <button type="button" class="btn-autosort" id="dailyAutoSortBtn">전투력순 자동정렬</button>
+        <div class="check-list" id="dailyExpList"></div>
+        <hr class="section-divider">
+        <div class="group-head">
+          <div class="group-head-left">
+            <h3 class="group-title">주간</h3>
+            <span class="group-count" id="wExpMeta">0/4</span>
+          </div>
+          <span class="group-note">매주 수요일 오전 6시 초기화 · 로아샵 월 00시</span>
         </div>
-        <div class="acct-filter hidden" id="dailyAcctFilter" role="group" aria-label="계정별 캐릭터 필터"></div>
-        <div class="rep-bar">
-          <span>오늘 평판 <strong id="repCount">0/5</strong></span>
-          <span id="repHint" style="color:var(--quiet)">5회 직접 완료 시 즉완 파견 열림</span>
-        </div>
-        <p class="note-line">체크박스는 의뢰(Alt+A), 아제나는 추가 균열. 체크 시 휴게 -1 자동 차감(해제 시 원복), 안 한 횟수당 다음 날 +0.5 누적(최대 10).</p>
-        <div class="char-list" id="dailyCharList"></div>
-        <button type="button" class="add-btn" id="addCharBtnDaily">
-          <svg class="glyph"><use href="#glyph-plus"></use></svg>캐릭터 추가
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- WEEKLY TAB -->
-  <section id="tab-weekly" class="grid-main hidden">
-    <div class="grid-two">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">원정대 공통 주간</h2>
-          <span class="card-meta" id="wExpMeta">0/4</span>
-        </div>
-        <p class="note-line">매주 수요일 오전 6시 초기화. 선택 항목은 진행률에서 빠져요.</p>
+        <p class="note-line compact-note">선택 항목은 진행률에서 빠져요.</p>
         <div class="check-list" id="weeklyExpList"></div>
       </div>
 
-      <div class="card">
+      <div class="card char-card">
         <div class="card-head">
-          <h2 class="card-title">캐릭터별 주간 숙제</h2>
+          <h2 class="card-title">캐릭터별 숙제</h2>
           <div class="card-head-tools">
-            <span class="card-meta" id="wCharMeta">0/0</span>
-            <button type="button" class="btn-order" id="weeklyOrderToggle" aria-pressed="false">순서</button>
-            <button type="button" class="btn-refresh hidden" id="weeklyRefreshBtn" aria-label="주간 숙제 API 갱신">
+            <span class="card-meta" id="charMeta">일 0/0 · 주 0/0</span>
+            <button type="button" class="btn-order" id="orderToggle" aria-pressed="false">순서</button>
+            <button type="button" class="btn-refresh hidden" id="charRefreshBtn" aria-label="숙제 API 갱신">
               <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span>갱신</span>
             </button>
           </div>
         </div>
-        <div class="order-bar hidden" id="weeklyOrderBar">
+        <div class="order-bar hidden" id="charOrderBar">
           <span class="order-hint">▲▼로 순서를 바꿔요</span>
-          <button type="button" class="btn-autosort" id="weeklyAutoSortBtn">전투력순 자동정렬</button>
+          <button type="button" class="btn-autosort" id="charAutoSortBtn">전투력순 자동정렬</button>
         </div>
-        <div class="acct-filter hidden" id="weeklyAcctFilter" role="group" aria-label="계정별 캐릭터 필터"></div>
-        <div class="weekly-sync-row hidden" id="weeklySyncRow">
-          <span id="weeklySyncStatus"></span>
+        <div class="acct-filter hidden" id="charAcctFilter" role="group" aria-label="계정별 캐릭터 필터"></div>
+        <div class="rep-bar compact">
+          <span>오늘 평판 <strong id="repCount">0/5</strong></span>
+          <span id="repHint" style="color:var(--quiet)">5회 직접 완료 시 즉완 파견 열림</span>
+        </div>
+        <div class="weekly-sync-row hidden" id="charSyncRow">
+          <span id="charSyncStatus"></span>
         </div>
         <p class="note-line gold-guide" id="goldGuide"></p>
         <p class="note-line">12/30 반영: 엔드 콘텐츠 입렙 제거(전투력 기준)·프론티어 입장 조건 제거·증명 열쇠는 매주 본인 기록 단계 이상 도전 필수.</p>
-        <div class="char-list" id="weeklyCharList"></div>
-        <button type="button" class="add-btn" id="addCharBtnWeekly">
+        <div class="char-list" id="charList"></div>
+        <button type="button" class="add-btn" id="addCharBtn">
           <svg class="glyph"><use href="#glyph-plus"></use></svg>캐릭터 추가
         </button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <h2 class="card-title">주간 추천 동선</h2>
-        <span class="card-meta">효율 위주</span>
-      </div>
-      <div class="flow-steps">
-        <div class="flow-step"><div class="flow-day">수요일</div><div class="flow-txt">황금 나침반·길드 보상 먼저 수령 (나침반 미수령 시 소멸)</div></div>
-        <div class="flow-step"><div class="flow-day">평일</div><div class="flow-txt">모험가 의뢰 5회, 화·금 월드 보스 에온(본캐 권장)</div></div>
-        <div class="flow-step"><div class="flow-day">주말</div><div class="flow-txt">엔드 콘텐츠 골드 2회·가디언 프론티어·낙원 천상/증명</div></div>
-        <div class="flow-step"><div class="flow-day">화요일 밤</div><div class="flow-txt">최고 장비 착용 채 종료 (나침반 보상 수량 산정)</div></div>
       </div>
     </div>
   </section>
@@ -1475,6 +1547,19 @@ button, input, select {
         <div class="info-row"><div class="info-key">주간</div><div class="info-val">바다 낚시 일반 미끼, 낙원 입장권(추가 도전 시), 영지 인장 상점, 클리어 메달</div></div>
         <div class="info-row"><div class="info-key">시즌</div><div class="info-val">신뢰의 증서(원하는 품목 일반 거래 권장), 페이토 주화</div></div>
         <div class="info-row"><div class="info-key">1회 이관</div><div class="info-val">운명의 성장 주화 → 생명의 파괴석·수호석·루멘테르 우선(귀속)</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">주간 추천 동선</h2>
+        <span class="card-meta">효율 위주</span>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-day">수요일</div><div class="flow-txt">황금 나침반·길드 보상 먼저 수령 (나침반 미수령 시 소멸)</div></div>
+        <div class="flow-step"><div class="flow-day">평일</div><div class="flow-txt">모험가 의뢰 5회, 화·금 월드 보스 에온(본캐 권장)</div></div>
+        <div class="flow-step"><div class="flow-day">주말</div><div class="flow-txt">엔드 콘텐츠 골드 2회·가디언 프론티어·낙원 천상/증명</div></div>
+        <div class="flow-step"><div class="flow-day">화요일 밤</div><div class="flow-txt">최고 장비 착용 채 종료 (나침반 보상 수량 산정)</div></div>
       </div>
     </div>
 
@@ -2035,14 +2120,18 @@ button, input, select {
     renderOrderUI();
     renderBannerAndCycle();
 
-    // Daily expedition
+    // Expedition common (daily + weekly in one card)
     const dExp = renderCheckList('dailyExpList', DAILY_EXP, '', 'daily');
     document.getElementById('dExpMeta').textContent = `${dExp.reqDone}/${dExp.reqTotal}`;
+    const wExp = renderCheckList('weeklyExpList', WEEKLY_EXP, '', 'weekly');
+    document.getElementById('wExpMeta').textContent = `${wExp.reqDone}/${wExp.reqTotal}`;
 
-    // Daily characters
-    const dCharEl = document.getElementById('dailyCharList');
-    dCharEl.innerHTML = '';
+    // Characters (daily + weekly in one card per character)
+    const charEl = document.getElementById('charList');
+    charEl.innerHTML = '';
+    const wReqItems = WEEKLY_CHAR_ITEMS.filter((x) => !x.opt);
     let dCharDone = 0, dCharTotal = activeChars.length * 5;
+    let wCharDone = 0, wCharTotal = activeChars.length * wReqItems.length;
     let totalDoneForRep = 0;
 
     activeChars.forEach((c, cIdx) => {
@@ -2056,6 +2145,12 @@ button, input, select {
       const rest = getRest(c.id);
       const all5 = cDone === 5;
 
+      let wDone = 0;
+      wReqItems.forEach((it) => { if (isOn(`w_${c.id}_${it.id}`)) wDone++; });
+      wCharDone += wDone;
+      const allW = wDone === wReqItems.length;
+      const plan = getEndContentPlan(c.power, !!c.gold);
+
       const wrap = document.createElement('div');
       wrap.className = 'char-item';
 
@@ -2065,21 +2160,44 @@ button, input, select {
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
           ${showAcctBadges && c.accountId && accountsMap.has(c.accountId) ? `<span class="tag acct-badge">${esc(accountsMap.get(c.accountId))}</span>` : ''}
-          ${goldBadgeHtml(c, connected, false)}
+          ${goldBadgeHtml(c, connected, true)}
           ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
-          ${c.power ? `<span class="char-power">전투력 ${esc(fmtPowerText(c.power))}</span>` : ''}
+          ${plan.hasPower ? `<span class="char-power">전투력 ${plan.power.toLocaleString()}</span>` : (c.power ? `<span class="char-power">전투력 ${esc(fmtPowerText(c.power))}</span>` : '')}
+          <span class="char-progress">일 ${cDone}/5 · 주 ${wDone}/${wReqItems.length}</span>
         </div>
       `;
-      const goldBtnDaily = top.querySelector('.gold-toggle');
-      if (goldBtnDaily) goldBtnDaily.onclick = () => toggleCharGold(c);
+      const goldBtnChar = top.querySelector('.gold-toggle');
+      if (goldBtnChar) goldBtnChar.onclick = () => toggleCharGold(c);
       const tools = document.createElement('div');
       tools.className = 'char-tools';
 
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = 'mini-btn' + (all5 ? ' all-done' : '');
-      allBtn.textContent = all5 ? '5/5 완료' : '전체';
-      allBtn.onclick = () => {
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'mini-btn icon-only';
+      editBtn.setAttribute('aria-label', `${c.name} 편집`);
+      editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
+      editBtn.onclick = () => openCharSheet(c);
+
+      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, activeChars.length));
+      if (!orderEditMode) tools.append(makeExcludeBtn(c));
+      if (!connected) tools.append(editBtn);
+      top.appendChild(tools);
+      wrap.appendChild(top);
+
+      // ── Daily section ──
+      const dSec = document.createElement('section');
+      dSec.className = 'char-sec daily-sec';
+      const dHead = document.createElement('div');
+      dHead.className = 'char-sec-head';
+      const dTitle = document.createElement('span');
+      dTitle.className = 'char-sec-title';
+      dTitle.textContent = '일일 · 모험가 의뢰';
+      const dAllBtn = document.createElement('button');
+      dAllBtn.type = 'button';
+      dAllBtn.className = 'mini-btn sec-all' + (all5 ? ' all-done' : '');
+      dAllBtn.textContent = all5 ? '5/5 완료' : '전체';
+      dAllBtn.setAttribute('aria-label', `${c.name} 일일 숙제 전체 토글`);
+      dAllBtn.onclick = () => {
         let curRest = getRest(c.id);
         if (all5) {
           for (let i = 1; i <= 5; i++) {
@@ -2107,20 +2225,8 @@ button, input, select {
         touchCycle('daily');
         render();
       };
-
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'mini-btn icon-only';
-      editBtn.setAttribute('aria-label', `${c.name} 편집`);
-      editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
-      editBtn.onclick = () => openCharSheet(c);
-
-      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, activeChars.length));
-      tools.append(allBtn);
-      if (!orderEditMode) tools.append(makeExcludeBtn(c));
-      if (!connected) tools.append(editBtn);
-      top.appendChild(tools);
-      wrap.appendChild(top);
+      dHead.append(dTitle, dAllBtn);
+      dSec.appendChild(dHead);
 
       const qGrid = document.createElement('div');
       qGrid.className = 'q-grid';
@@ -2160,13 +2266,14 @@ button, input, select {
       az.type = 'button';
       az.className = 'q-pill opt' + (azDone ? ' done' : '');
       az.textContent = '아제나';
+      az.setAttribute('aria-checked', azDone ? 'true' : 'false');
       az.onclick = () => {
         lsSet(`d_${c.id}_az`, azDone ? '0' : '1');
         touchCycle('daily');
         render();
       };
       qGrid.appendChild(az);
-      wrap.appendChild(qGrid);
+      dSec.appendChild(qGrid);
 
       const bot = document.createElement('div');
       bot.className = 'char-bottom';
@@ -2188,84 +2295,35 @@ button, input, select {
       plus.innerHTML = '<svg class="glyph"><use href="#glyph-plus"></use></svg>';
       plus.onclick = () => { lsSet(`d_${c.id}_rest`, String(Math.min(10, Math.round((rest + 0.5) * 10) / 10))); render(); };
       restCtrl.append('휴게', minus, val, plus);
+      bot.appendChild(restCtrl);
+      dSec.appendChild(bot);
+      wrap.appendChild(dSec);
 
-      const prog = document.createElement('span');
-      prog.className = 'card-meta';
-      prog.textContent = `${cDone}/5`;
-      bot.append(restCtrl, prog);
-      wrap.appendChild(bot);
+      const divider = document.createElement('hr');
+      divider.className = 'char-divider';
+      wrap.appendChild(divider);
 
-      dCharEl.appendChild(wrap);
-    });
-
-    renderExcludedGroup(dCharEl, excludedChars, 'daily', accountsMap, showAcctBadges);
-
-    const rep = Math.min(5, totalDoneForRep);
-    document.getElementById('repCount').textContent = `${rep}/5`;
-    document.getElementById('repHint').textContent = rep >= 5 ? '즉완 파견 가능 (귀속 골드 우선)' : `${5 - rep}회 더 하면 즉완 파견 열림`;
-    document.getElementById('dCharMeta').textContent = `${dCharDone}/${dCharTotal}`;
-
-    // Weekly expedition
-    const wExp = renderCheckList('weeklyExpList', WEEKLY_EXP, '', 'weekly');
-    document.getElementById('wExpMeta').textContent = `${wExp.reqDone}/${wExp.reqTotal}`;
-
-    // Weekly characters
-    const wCharEl = document.getElementById('weeklyCharList');
-    wCharEl.innerHTML = '';
-    const wReqItems = WEEKLY_CHAR_ITEMS.filter((x) => !x.opt);
-    let wCharDone = 0, wCharTotal = activeChars.length * wReqItems.length;
-
-    activeChars.forEach((c, cIdx) => {
-      let cDone = 0;
-      wReqItems.forEach((it) => { if (isOn(`w_${c.id}_${it.id}`)) cDone++; });
-      wCharDone += cDone;
-      const allW = cDone === wReqItems.length;
-
-      const wrap = document.createElement('div');
-      wrap.className = 'char-item';
-
-      const plan = getEndContentPlan(c.power, !!c.gold);
-      const top = document.createElement('div');
-      top.className = 'char-top';
-      top.innerHTML = `
-        <div class="char-info">
-          <span class="char-name">${esc(c.name)}</span>
-          ${showAcctBadges && c.accountId && accountsMap.has(c.accountId) ? `<span class="tag acct-badge">${esc(accountsMap.get(c.accountId))}</span>` : ''}
-          ${goldBadgeHtml(c, connected, true)}
-          ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
-          ${plan.hasPower ? `<span class="char-power">전투력 ${plan.power.toLocaleString()}</span>` : ''}
-          <span class="char-power">${cDone}/${wReqItems.length}</span>
-        </div>
-      `;
-      const goldBtnWeekly = top.querySelector('.gold-toggle');
-      if (goldBtnWeekly) goldBtnWeekly.onclick = () => toggleCharGold(c);
-      const tools = document.createElement('div');
-      tools.className = 'char-tools';
-
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = 'mini-btn' + (allW ? ' all-done' : '');
-      allBtn.textContent = allW ? '전체 완료' : '전체';
-      allBtn.onclick = () => {
+      // ── Weekly section ──
+      const wSec = document.createElement('section');
+      wSec.className = 'char-sec weekly-sec';
+      const wHead = document.createElement('div');
+      wHead.className = 'char-sec-head';
+      const wTitle = document.createElement('span');
+      wTitle.className = 'char-sec-title';
+      wTitle.textContent = '주간 · 레이드/콘텐츠';
+      const wAllBtn = document.createElement('button');
+      wAllBtn.type = 'button';
+      wAllBtn.className = 'mini-btn sec-all' + (allW ? ' all-done' : '');
+      wAllBtn.textContent = allW ? '전체 완료' : '전체';
+      wAllBtn.setAttribute('aria-label', `${c.name} 주간 숙제 전체 토글`);
+      wAllBtn.onclick = () => {
         const next = allW ? '0' : '1';
         wReqItems.forEach((it) => lsSet(`w_${c.id}_${it.id}`, next));
         touchCycle('weekly');
         render();
       };
-
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'mini-btn icon-only';
-      editBtn.setAttribute('aria-label', `${c.name} 편집`);
-      editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
-      editBtn.onclick = () => openCharSheet(c);
-
-      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, activeChars.length));
-      tools.append(allBtn);
-      if (!orderEditMode) tools.append(makeExcludeBtn(c));
-      if (!connected) tools.append(editBtn);
-      top.appendChild(tools);
-      wrap.appendChild(top);
+      wHead.append(wTitle, wAllBtn);
+      wSec.appendChild(wHead);
 
       const wGrid = document.createElement('div');
       wGrid.className = 'w-grid';
@@ -2290,11 +2348,18 @@ button, input, select {
         };
         wGrid.appendChild(p);
       });
-      wrap.appendChild(wGrid);
-      wCharEl.appendChild(wrap);
+      wSec.appendChild(wGrid);
+      wrap.appendChild(wSec);
+
+      charEl.appendChild(wrap);
     });
-    renderExcludedGroup(wCharEl, excludedChars, 'weekly', accountsMap, showAcctBadges);
-    document.getElementById('wCharMeta').textContent = `${wCharDone}/${wCharTotal}`;
+
+    renderExcludedGroup(charEl, excludedChars, 'unified', accountsMap, showAcctBadges);
+
+    const rep = Math.min(5, totalDoneForRep);
+    document.getElementById('repCount').textContent = `${rep}/5`;
+    document.getElementById('repHint').textContent = rep >= 5 ? '즉완 파견 가능 (귀속 골드 우선)' : `${5 - rep}회 더 하면 즉완 파견 열림`;
+    document.getElementById('charMeta').textContent = `일 ${dCharDone}/${dCharTotal} · 주 ${wCharDone}/${wCharTotal}`;
 
     // Once list
     const oRes = renderCheckList('onceList', ONCE_LIST, '', null);
@@ -2343,7 +2408,7 @@ button, input, select {
   }
 
   // 숙제 제외(삭제 아님): c.excluded=true로 저장해 진행률·카드에서 빼고 접이식 목록에 보관
-  const excludedOpen = { daily: false, weekly: false };
+  const excludedOpen = { unified: false };
 
   function makeExcludeBtn(c) {
     const b = document.createElement('button');
@@ -2734,17 +2799,14 @@ button, input, select {
   }
 
   function renderOrderUI() {
-    ['dailyOrderToggle', 'weeklyOrderToggle'].forEach((id) => {
-      const b = document.getElementById(id);
-      if (!b) return;
+    const b = document.getElementById('orderToggle');
+    if (b) {
       b.textContent = orderEditMode ? '완료' : '순서';
       b.classList.toggle('active', orderEditMode);
       b.setAttribute('aria-pressed', orderEditMode ? 'true' : 'false');
-    });
-    ['dailyOrderBar', 'weeklyOrderBar'].forEach((id) => {
-      const bar = document.getElementById(id);
-      if (bar) bar.classList.toggle('hidden', !orderEditMode);
-    });
+    }
+    const bar = document.getElementById('charOrderBar');
+    if (bar) bar.classList.toggle('hidden', !orderEditMode);
   }
 
   function makeOrderButtons(c, idx, total) {
@@ -2824,20 +2886,18 @@ button, input, select {
 
   function updateSyncUI() {
     const statusEl = document.getElementById('syncStatus');
-    const btn = document.getElementById('weeklyRefreshBtn');
+    const btn = document.getElementById('charRefreshBtn');
     const heroBtn = document.getElementById('heroRefreshBtn');
-    const wRow = document.getElementById('weeklySyncRow');
-    const wStatus = document.getElementById('weeklySyncStatus');
+    const wRow = document.getElementById('charSyncRow');
+    const wStatus = document.getElementById('charSyncStatus');
     if (!statusEl) return;
     const accounts = loadApiAccounts();
     const connected = accounts.some((a) => accountConfigValid(a));
     if (btn) btn.classList.toggle('hidden', !connected);
     if (heroBtn) heroBtn.classList.toggle('hidden', !connected);
     if (wRow) wRow.classList.toggle('hidden', !connected);
-    ['addCharBtnDaily', 'addCharBtnWeekly'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle('hidden', connected);
-    });
+    const addBtn = document.getElementById('addCharBtn');
+    if (addBtn) addBtn.classList.toggle('hidden', connected);
     if (syncInFlight) {
       [heroBtn, btn].forEach((b) => {
         if (!b) return;
@@ -3297,29 +3357,27 @@ button, input, select {
 
   function renderAccountFilters(accounts, activeFilter) {
     const show = accounts.length >= 2;
-    ['dailyAcctFilter', 'weeklyAcctFilter'].forEach((elId) => {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      if (!show) {
-        el.classList.add('hidden');
-        el.innerHTML = '';
-        return;
-      }
-      el.classList.remove('hidden');
+    const el = document.getElementById('charAcctFilter');
+    if (!el) return;
+    if (!show) {
+      el.classList.add('hidden');
       el.innerHTML = '';
-      const makeBtn = (id, text) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'acct-pill' + (activeFilter === id ? ' active' : '');
-        b.textContent = text;
-        b.setAttribute('aria-pressed', activeFilter === id ? 'true' : 'false');
-        b.dataset.accountFilter = id;
-        b.onclick = () => setAccountFilter(id);
-        el.appendChild(b);
-      };
-      makeBtn('all', '전체');
-      accounts.forEach((a, i) => makeBtn(a.id, accountLabel(a, i)));
-    });
+      return;
+    }
+    el.classList.remove('hidden');
+    el.innerHTML = '';
+    const makeBtn = (id, text) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'acct-pill' + (activeFilter === id ? ' active' : '');
+      b.textContent = text;
+      b.setAttribute('aria-pressed', activeFilter === id ? 'true' : 'false');
+      b.dataset.accountFilter = id;
+      b.onclick = () => setAccountFilter(id);
+      el.appendChild(b);
+    };
+    makeBtn('all', '전체');
+    accounts.forEach((a, i) => makeBtn(a.id, accountLabel(a, i)));
   }
 
   function openApiSheet() {
@@ -3553,13 +3611,23 @@ button, input, select {
 
   // Tabs (device-only state in sessionStorage)
   function setTab(name) {
+    if (name !== 'tasks' && name !== 'ref') name = 'tasks';
     try { sessionStorage.setItem('loa_hw_tab', name); } catch {}
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
-    document.getElementById('tab-daily').classList.toggle('hidden', name !== 'daily');
-    document.getElementById('tab-weekly').classList.toggle('hidden', name !== 'weekly');
+    document.getElementById('tab-tasks').classList.toggle('hidden', name !== 'tasks');
     document.getElementById('tab-ref').classList.toggle('hidden', name !== 'ref');
   }
   document.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
+
+  // Sticky tab bar: opaque bar sits on page background; hairline + shadow only once stuck
+  const tabsStickyEl = document.getElementById('tabsSticky');
+  const updateTabsStuck = () => {
+    if (!tabsStickyEl) return;
+    tabsStickyEl.classList.toggle('is-stuck', tabsStickyEl.getBoundingClientRect().top <= 0.5);
+  };
+  window.addEventListener('scroll', updateTabsStuck, { passive: true });
+  window.addEventListener('resize', updateTabsStuck);
+  updateTabsStuck();
 
   document.getElementById('openDailyReset').onclick = openDailyResetSheet;
   document.getElementById('openWeeklyReset').onclick = openWeeklyResetSheet;
@@ -3569,28 +3637,25 @@ button, input, select {
     render();
     showToast(next === '1' ? '06시 자동 초기화 켜짐' : '자동 초기화 꺼짐 (배너로 확인)');
   };
-  document.getElementById('addCharBtnDaily').onclick = () => openCharSheet(null);
-  document.getElementById('addCharBtnWeekly').onclick = () => openCharSheet(null);
+  document.getElementById('addCharBtn').onclick = () => openCharSheet(null);
   const triggerManualSync = () => {
     if (!isApiConnected()) { openApiSheet(); return; }
     runSync({ manual: true });
   };
-  document.getElementById('weeklyRefreshBtn').onclick = triggerManualSync;
+  document.getElementById('charRefreshBtn').onclick = triggerManualSync;
   document.getElementById('heroRefreshBtn').onclick = triggerManualSync;
   document.getElementById('apiSettingsBtn').onclick = openApiSheet;
   const toggleOrderEditMode = () => { orderEditMode = !orderEditMode; render(); };
-  document.getElementById('dailyOrderToggle').onclick = toggleOrderEditMode;
-  document.getElementById('weeklyOrderToggle').onclick = toggleOrderEditMode;
-  document.getElementById('dailyAutoSortBtn').onclick = resetAutoOrder;
-  document.getElementById('weeklyAutoSortBtn').onclick = resetAutoOrder;
+  document.getElementById('orderToggle').onclick = toggleOrderEditMode;
+  document.getElementById('charAutoSortBtn').onclick = resetAutoOrder;
 
   migrateLegacyApiData();
   dedupeChars();
   loadAccountFilter();
-  let startTab = 'daily';
+  let startTab = 'tasks';
   try {
     const saved = sessionStorage.getItem('loa_hw_tab');
-    if (saved === 'daily' || saved === 'weekly' || saved === 'ref') startTab = saved;
+    if (saved === 'tasks' || saved === 'ref') startTab = saved;
   } catch {}
   setTab(startTab);
   if (!lsGet('last_monday_cycle')) lsSet('last_monday_cycle', getMondayCycleKey());
