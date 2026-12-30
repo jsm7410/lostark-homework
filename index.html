@@ -603,6 +603,8 @@ button, input, select {
 }
 .excl-toggle .excl-caret {
   display: inline-flex;
+  font-size: 13px;
+  line-height: 1;
   transition: transform 140ms ease-out;
 }
 .excl-toggle[aria-expanded="true"] .excl-caret { transform: rotate(180deg); }
@@ -1448,7 +1450,7 @@ button, input, select {
     { id: 'we_alde', title: '알데바란 모험 상단 두키 1,000P', desc: '12/30 500→1,000 수정 · ~3/17', tag: '시즌' },
     { id: 'we_shop', title: '통합 상점 주간 교환', desc: '낚시 미끼·영지 인장·클리어 메달·낙원 입장권', tag: 'Alt+=' },
     { id: 'we_toy', title: '토이피아 (보물·비밀 상자·티카투카)', desc: '보물 5개, 티카투카 주 5회', tag: '선택', opt: true },
-    { id: 'we_cash', title: '로아샵 크리스탈 주간 상품', desc: '월 00시 초기화 · 제어기/물약 각 주 3회', tag: '선택', opt: true }
+    { id: 'we_cash', title: '로아샵 크리스탈 주간 상품', desc: '매주 월요일 00:00 초기화 · 제어기/물약 각 주 3회', tag: '선택', opt: true, cycle: 'monday' }
   ];
 
   const ONCE_LIST = [
@@ -1685,6 +1687,14 @@ button, input, select {
     d.setDate(d.getDate() - diff);
     return fmtDate(d);
   }
+  // 로아샵 크리스탈 주간 상품 전용 주기: 매주 월요일 00:00 (KST) 기준 — 6시 보정 없음
+  function getMondayCycleKey() {
+    const d = getKstNow();
+    const dow = d.getDay(); // 0 Sun, 1 Mon .. 6 Sat
+    const diff = (dow - 1 + 7) % 7;
+    d.setDate(d.getDate() - diff);
+    return fmtDate(d);
+  }
 
   function getChars() {
     const raw = lsGet('chars_list');
@@ -1754,9 +1764,16 @@ button, input, select {
     if (!isAutoResetOn()) return false;
     const curD = getDailyCycleKey();
     const curW = getWeeklyCycleKey();
+    const curMon = getMondayCycleKey();
     const lastD = lsGet('last_daily_cycle');
     const lastW = lsGet('last_weekly_cycle');
+    const lastMon = lsGet('last_monday_cycle');
     const msgs = [];
+    if (lastMon && diffDays(lastMon, curMon) > 0) {
+      lsSet('we_cash', '0');
+      lsSet('last_monday_cycle', curMon);
+      msgs.push('로아샵 월요일 초기화');
+    }
     if (lastW && diffDays(lastW, curW) > 0) {
       resetWeeklyOnly();
       msgs.push('주간 자동 초기화');
@@ -1828,6 +1845,7 @@ button, input, select {
   function touchCycle(type) {
     if (type === 'daily') lsSet('last_daily_cycle', getDailyCycleKey());
     if (type === 'weekly') lsSet('last_weekly_cycle', getWeeklyCycleKey());
+    if (type === 'monday') lsSet('last_monday_cycle', getMondayCycleKey());
   }
 
   function renderCheckList(elId, items, prefix, cycleType) {
@@ -1854,6 +1872,7 @@ button, input, select {
       btn.onclick = () => {
         lsSet(item.id, done ? '0' : '1');
         if (cycleType) touchCycle(cycleType);
+        if (item.cycle) touchCycle(item.cycle);
         render();
       };
       el.appendChild(btn);
@@ -2315,7 +2334,8 @@ button, input, select {
 
   function resetWeeklyOnly() {
     const chars = getChars();
-    WEEKLY_EXP.forEach((it) => lsSet(it.id, '0'));
+    // 로아샵 크리스탈 주간 상품(we_cash)은 월요일 00:00 별도 주기라 수요일 주간 초기화에서 제외
+    WEEKLY_EXP.forEach((it) => { if (it.id !== 'we_cash') lsSet(it.id, '0'); });
     chars.forEach((c) => {
       WEEKLY_CHAR_ITEMS.forEach((it) => lsSet(`w_${c.id}_${it.id}`, '0'));
     });
@@ -2325,7 +2345,7 @@ button, input, select {
   function openWeeklyResetSheet() {
     sheetContent.innerHTML = `
       <h3 class="sheet-title">주간 숙제 초기화</h3>
-      <p class="sheet-desc">원정대 주간 + 모든 캐릭터의 엔드 콘텐츠·프론티어·나침반·낙원·길드 체크를 한 번에 비워요. 일일 숙제와 1회 선행 체크는 그대로 남아요.</p>
+      <p class="sheet-desc">원정대 주간 + 모든 캐릭터의 엔드 콘텐츠·프론티어·나침반·낙원·길드 체크를 한 번에 비워요. 일일 숙제와 1회 선행 체크는 그대로 남아요.<br>로아샵 크리스탈 주간 상품은 매주 월요일 00:00에 따로 초기화돼요. (로아샵 월요일 상품 제외)</p>
       <div class="sheet-actions">
         <button type="button" class="sheet-btn primary" id="doWeekly">주간 숙제 초기화</button>
         <button type="button" class="sheet-btn" id="cancelSheet">취소</button>
@@ -3358,6 +3378,7 @@ button, input, select {
     lsSet('chars_list', JSON.stringify(DEFAULT_CHARS.map((c) => c.id)));
     DEFAULT_CHARS.forEach((c) => lsSet(`char_${c.id}_meta`, JSON.stringify({ name: c.name, power: '', gold: true })));
     lsSet('chars_manual_order', '0');
+    lsSet('last_monday_cycle', getMondayCycleKey());
     orderEditMode = false;
     accountFilter = 'all';
     try { sessionStorage.removeItem('loa_hw_acct_filter'); } catch {}
@@ -3431,6 +3452,7 @@ button, input, select {
     if (saved === 'daily' || saved === 'weekly' || saved === 'ref') startTab = saved;
   } catch {}
   setTab(startTab);
+  if (!lsGet('last_monday_cycle')) lsSet('last_monday_cycle', getMondayCycleKey());
   applyAutoRolloverIfDue();
   render();
   autoSyncCheck();
