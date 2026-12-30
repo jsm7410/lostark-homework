@@ -567,8 +567,65 @@ button, input, select {
 .mini-btn:disabled:active { transform: none; }
 .mini-btn.primary { background: var(--key); color: var(--on-key); }
 .mini-btn.danger { background: var(--bad-bg); color: var(--bad); }
+.mini-btn.exclude-btn {
+  background: transparent;
+  color: var(--quiet);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 6px 10px;
+}
 .char-top { flex-wrap: wrap; }
 .char-tools { flex-wrap: wrap; justify-content: flex-end; }
+
+.excl-group {
+  border-radius: var(--radius-part);
+  background: var(--card);
+}
+.excl-toggle {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: transparent;
+  color: var(--quiet);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.excl-toggle .excl-caret {
+  display: inline-flex;
+  transition: transform 140ms ease-out;
+}
+.excl-toggle[aria-expanded="true"] .excl-caret { transform: rotate(180deg); }
+.excl-body {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  padding: 2px 0;
+}
+.excl-body.hidden { display: none; }
+.excl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  min-height: 44px;
+}
+.excl-row + .excl-row { border-top: 1px solid var(--line); }
+.excl-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.excl-name { font-size: 13px; font-weight: 700; color: var(--quiet); }
+.incl-btn { flex: none; min-height: 34px; padding: 4px 12px; }
 
 .q-grid {
   display: grid;
@@ -617,7 +674,7 @@ button, input, select {
   line-height: 1;
 }
 .q-pill.opt { font-size: 11px; }
-.q-pill.opt.done { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
+.q-pill.opt.done { background: var(--ok); border-color: var(--ok); color: var(--on-key); }
 
 .char-bottom {
   display: flex;
@@ -668,10 +725,13 @@ button, input, select {
   font-weight: 500;
   color: var(--quiet);
 }
-.w-pill.done .w-pill.end-sub,
-.w-pill.done .end-sub,
+.w-pill.done .end-sub {
+  color: var(--on-key);
+  opacity: 0.78;
+}
 .w-pill.opt-done .end-sub {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--on-key);
+  opacity: 0.88;
 }
 .w-pill.end-locked {
   opacity: 0.62;
@@ -716,7 +776,7 @@ button, input, select {
 }
 .w-pill:active { transform: scale(.95); }
 .w-pill.done { background: var(--key); color: var(--on-key); }
-.w-pill.opt-done { background: var(--ok); color: #FFFFFF; }
+.w-pill.opt-done { background: var(--ok); color: var(--on-key); }
 
 .add-btn {
   width: 100%;
@@ -1535,7 +1595,7 @@ button, input, select {
       } else if (tier.trade <= 0) {
         sub = `귀속 ${fmtGoldShort(tier.gold)} · ${tier.mode}`;
       } else {
-        sub = `거래 ${fmtManNum(tier.trade)}만 · 귀속 ${fmtManNum(bound)}만`;
+        sub = `거래 ${fmtManNum(tier.trade)}만 · 귀속 ${fmtManNum(bound)}만 · ${tier.mode}`;
       }
       return {
         title: `${item.raid.name} ${item.tier.short}`,
@@ -1650,7 +1710,7 @@ button, input, select {
   function ensureCharsStored(chars) {
     if (lsGet('chars_list') === null) {
       lsSet('chars_list', JSON.stringify(chars.map((c) => c.id)));
-      chars.forEach((c) => lsSet(`char_${c.id}_meta`, JSON.stringify({ name: c.name, power: c.power, gold: !!c.gold })));
+      chars.forEach((c) => lsSet(`char_${c.id}_meta`, JSON.stringify({ name: c.name, power: c.power, gold: !!c.gold, excluded: !!c.excluded })));
     }
   }
 
@@ -1812,6 +1872,8 @@ button, input, select {
     const accountsMap = accountsLabelMap(accounts);
     const showAcctBadges = accounts.length >= 2 && activeFilter === 'all';
     const visibleChars = getDisplayChars(chars, accounts, activeFilter);
+    const activeChars = visibleChars.filter((c) => !c.excluded);
+    const excludedChars = visibleChars.filter((c) => !!c.excluded);
     renderAccountFilters(accounts, activeFilter);
     renderOrderUI();
     renderBannerAndCycle();
@@ -1823,10 +1885,10 @@ button, input, select {
     // Daily characters
     const dCharEl = document.getElementById('dailyCharList');
     dCharEl.innerHTML = '';
-    let dCharDone = 0, dCharTotal = visibleChars.length * 5;
+    let dCharDone = 0, dCharTotal = activeChars.length * 5;
     let totalDoneForRep = 0;
 
-    visibleChars.forEach((c, cIdx) => {
+    activeChars.forEach((c, cIdx) => {
       let cDone = 0;
       for (let i = 1; i <= 5; i++) {
         if (isOn(`d_${c.id}_q${i}`)) cDone++;
@@ -1896,9 +1958,10 @@ button, input, select {
       editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
       editBtn.onclick = () => openCharSheet(c);
 
-      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, visibleChars.length));
-      if (connected) tools.append(allBtn);
-      else tools.append(allBtn, editBtn);
+      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, activeChars.length));
+      tools.append(allBtn);
+      if (!orderEditMode) tools.append(makeExcludeBtn(c));
+      if (!connected) tools.append(editBtn);
       top.appendChild(tools);
       wrap.appendChild(top);
 
@@ -1978,6 +2041,8 @@ button, input, select {
       dCharEl.appendChild(wrap);
     });
 
+    renderExcludedGroup(dCharEl, excludedChars, 'daily', accountsMap, showAcctBadges);
+
     const rep = Math.min(5, totalDoneForRep);
     document.getElementById('repCount').textContent = `${rep}/5`;
     document.getElementById('repHint').textContent = rep >= 5 ? '즉완 파견 가능 (귀속 골드 우선)' : `${5 - rep}회 더 하면 즉완 파견 열림`;
@@ -1991,9 +2056,9 @@ button, input, select {
     const wCharEl = document.getElementById('weeklyCharList');
     wCharEl.innerHTML = '';
     const wReqItems = WEEKLY_CHAR_ITEMS.filter((x) => !x.opt);
-    let wCharDone = 0, wCharTotal = visibleChars.length * wReqItems.length;
+    let wCharDone = 0, wCharTotal = activeChars.length * wReqItems.length;
 
-    visibleChars.forEach((c, cIdx) => {
+    activeChars.forEach((c, cIdx) => {
       let cDone = 0;
       wReqItems.forEach((it) => { if (isOn(`w_${c.id}_${it.id}`)) cDone++; });
       wCharDone += cDone;
@@ -2038,9 +2103,10 @@ button, input, select {
       editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
       editBtn.onclick = () => openCharSheet(c);
 
-      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, visibleChars.length));
-      if (connected) tools.append(allBtn);
-      else tools.append(allBtn, editBtn);
+      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, activeChars.length));
+      tools.append(allBtn);
+      if (!orderEditMode) tools.append(makeExcludeBtn(c));
+      if (!connected) tools.append(editBtn);
       top.appendChild(tools);
       wrap.appendChild(top);
 
@@ -2070,6 +2136,7 @@ button, input, select {
       wrap.appendChild(wGrid);
       wCharEl.appendChild(wrap);
     });
+    renderExcludedGroup(wCharEl, excludedChars, 'weekly', accountsMap, showAcctBadges);
     document.getElementById('wCharMeta').textContent = `${wCharDone}/${wCharTotal}`;
 
     // Once list
@@ -2118,6 +2185,74 @@ button, input, select {
     showToast(`${c.name} ${meta.gold ? '골드' : '귀속'} 캐릭터로 변경했어요`);
   }
 
+  // 숙제 제외(삭제 아님): c.excluded=true로 저장해 진행률·카드에서 빼고 접이식 목록에 보관
+  const excludedOpen = { daily: false, weekly: false };
+
+  function makeExcludeBtn(c) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mini-btn exclude-btn';
+    b.textContent = '제외';
+    b.setAttribute('aria-label', '숙제 제외');
+    b.title = '숙제·진행률에서 제외 (삭제되지 않음)';
+    b.onclick = () => setCharExcluded(c, true);
+    return b;
+  }
+
+  function setCharExcluded(c, excluded) {
+    const meta = {};
+    Object.keys(c).forEach((k) => { if (k !== 'id') meta[k] = c[k]; });
+    meta.excluded = !!excluded;
+    lsSet(`char_${c.id}_meta`, JSON.stringify(meta));
+    render();
+    showToast(excluded
+      ? `${c.name} 숙제에서 제외했어요 (아래에서 복구 가능)`
+      : `${c.name} 숙제에 포함했어요`);
+  }
+
+  function renderExcludedGroup(listEl, excludedChars, tabKey, accountsMap, showAcctBadges) {
+    if (!excludedChars.length) return;
+    const open = !!excludedOpen[tabKey];
+    const group = document.createElement('div');
+    group.className = 'excl-group';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'excl-toggle';
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.innerHTML = `<span>숙제 제외됨 (${excludedChars.length})</span><span class="excl-caret" aria-hidden="true">▾</span>`;
+    const body = document.createElement('div');
+    body.className = 'excl-body' + (open ? '' : ' hidden');
+    excludedChars.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'excl-row';
+      const info = document.createElement('div');
+      info.className = 'excl-info';
+      const p = parsePower(c.power);
+      info.innerHTML = `
+        <span class="excl-name">${esc(c.name)}</span>
+        ${showAcctBadges && c.accountId && accountsMap.has(c.accountId) ? `<span class="tag acct-badge">${esc(accountsMap.get(c.accountId))}</span>` : ''}
+        <span class="tag excl-state">제외됨</span>
+        ${p !== null ? `<span class="char-power">전투력 ${p.toLocaleString()}</span>` : ''}
+      `;
+      const incBtn = document.createElement('button');
+      incBtn.type = 'button';
+      incBtn.className = 'mini-btn incl-btn';
+      incBtn.textContent = '포함';
+      incBtn.setAttribute('aria-label', '숙제 포함');
+      incBtn.onclick = () => setCharExcluded(c, false);
+      row.append(info, incBtn);
+      body.appendChild(row);
+    });
+    toggle.onclick = () => {
+      excludedOpen[tabKey] = !excludedOpen[tabKey];
+      const nowOpen = excludedOpen[tabKey];
+      toggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+      body.classList.toggle('hidden', !nowOpen);
+    };
+    group.append(toggle, body);
+    listEl.appendChild(group);
+  }
+
   // Sheet helpers (no native confirm/alert!)
   const backdrop = document.getElementById('sheetBackdrop');
   const sheetContent = document.getElementById('sheetContent');
@@ -2162,7 +2297,7 @@ button, input, select {
         lsSet(`d_${c.id}_q${i}_r`, '0');
       }
       lsSet(`d_${c.id}_az`, '0');
-      if (applyRest) {
+      if (applyRest && !c.excluded) {
         const extraDays = Math.max(0, days - 1);
         const addRest = skippedFirstDay * 0.5 + extraDays * 2.5;
         if (addRest > 0) {
@@ -2259,7 +2394,7 @@ button, input, select {
         const list = [...chars.map((x) => x.id), cur.id];
         lsSet('chars_list', JSON.stringify(list));
       }
-      lsSet(`char_${cur.id}_meta`, JSON.stringify(Object.assign({ name, power, gold: goldFlag }, cur.cls ? { cls: cur.cls } : {}), cur.accountId ? { accountId: cur.accountId } : {}));
+      lsSet(`char_${cur.id}_meta`, JSON.stringify(Object.assign({ name, power, gold: goldFlag, excluded: !!cur.excluded }, cur.cls ? { cls: cur.cls } : {}, cur.accountId ? { accountId: cur.accountId } : {})));
       closeSheet();
       render();
       showToast(isNew ? `${name} 추가됐어요` : `${name} 저장됐어요`);
@@ -2472,7 +2607,7 @@ button, input, select {
     const accounts = loadApiAccounts();
     const activeFilter = getActiveFilter(accounts);
     const chars = getChars();
-    const visible = getDisplayChars(chars, accounts, activeFilter);
+    const visible = getDisplayChars(chars, accounts, activeFilter).filter((c) => !c.excluded);
     const idx = visible.findIndex((x) => x.id === c.id);
     const nextIdx = idx + dir;
     if (idx < 0 || nextIdx < 0 || nextIdx >= visible.length) return;
@@ -2575,7 +2710,10 @@ button, input, select {
     const isErr = !!(syncNotice ? syncNotice.isError : persistedErr);
     const allChars = getChars();
     const goldCount = allChars.filter((c) => c.gold).length;
-    const goldText = `(골드 ${goldCount} · 전체 ${allChars.length})`;
+    const exclCount = allChars.filter((c) => c.excluded).length;
+    const goldText = exclCount > 0
+      ? `(골드 ${goldCount} · 활성 ${allChars.length - exclCount} · 제외 ${exclCount})`
+      : `(골드 ${goldCount} · 전체 ${allChars.length})`;
     const parts = [];
     if (accounts.length >= 2) parts.push(`계정 ${accounts.length}개`);
     parts.push(lastText);
@@ -2678,6 +2816,14 @@ button, input, select {
     WEEKLY_CHAR_ITEMS.forEach((it) => {
       if (isOn(`w_${fromId}_${it.id}`)) lsSet(`w_${toId}_${it.id}`, '1');
     });
+    const fromMeta = readCharMeta(fromId);
+    if (fromMeta.excluded) {
+      const toMeta = readCharMeta(toId);
+      if (!toMeta.excluded) {
+        toMeta.excluded = true;
+        lsSet(`char_${toId}_meta`, JSON.stringify(toMeta));
+      }
+    }
   }
 
   function dedupeChars() {
