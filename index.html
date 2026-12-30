@@ -454,8 +454,8 @@ button, input, select {
 }
 .q-pill {
   min-height: 44px;
-  border: 0;
-  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
   background: var(--card);
   color: var(--quiet);
   font-size: 13px;
@@ -465,13 +465,36 @@ button, input, select {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.1;
-  transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  gap: 1px;
+  line-height: 1;
+  transition: transform 120ms ease-out, background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
 }
 .q-pill:active { transform: scale(.95); }
-.q-pill.done { background: var(--key); color: var(--on-key); }
+.q-pill.box .q-box-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+.q-pill.box.done {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+}
+.q-pill.box.done .q-box-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+.q-pill.box .q-rest-mark {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  opacity: .88;
+  line-height: 1;
+}
 .q-pill.opt { font-size: 11px; }
-.q-pill.opt.done { background: var(--ok); color: #FFFFFF; }
+.q-pill.opt.done { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
 
 .char-bottom {
   display: flex;
@@ -806,7 +829,7 @@ button, input, select {
           <span>오늘 평판 <strong id="repCount">0/5</strong></span>
           <span id="repHint" style="color:var(--quiet)">5회 직접 완료 시 즉완 파견 열림</span>
         </div>
-        <p class="note-line">1~5번은 의뢰(Alt+A), 아제나는 추가 균열. 안 한 횟수 1개당 휴게 +0.5(최대 10).</p>
+        <p class="note-line">체크박스는 의뢰(Alt+A), 아제나는 추가 균열. 체크 시 휴게 -1 자동 차감(해제 시 원복), 안 한 횟수당 다음 날 +0.5 누적(최대 10).</p>
         <div class="char-list" id="dailyCharList"></div>
         <button type="button" class="add-btn" id="addCharBtnDaily">
           <svg class="glyph"><use href="#glyph-plus"></use></svg>캐릭터 추가
@@ -1240,8 +1263,30 @@ button, input, select {
       allBtn.className = 'mini-btn' + (all5 ? ' all-done' : '');
       allBtn.textContent = all5 ? '5/5 완료' : '전체';
       allBtn.onclick = () => {
-        const next = all5 ? '0' : '1';
-        for (let i = 1; i <= 5; i++) lsSet(`d_${c.id}_q${i}`, next);
+        let curRest = getRest(c.id);
+        if (all5) {
+          for (let i = 1; i <= 5; i++) {
+            lsSet(`d_${c.id}_q${i}`, '0');
+            if (isOn(`d_${c.id}_q${i}_r`)) {
+              curRest = Math.min(10, Math.round((curRest + 1) * 10) / 10);
+              lsSet(`d_${c.id}_q${i}_r`, '0');
+            }
+          }
+          lsSet(`d_${c.id}_rest`, String(curRest));
+        } else {
+          for (let i = 1; i <= 5; i++) {
+            if (!isOn(`d_${c.id}_q${i}`)) {
+              lsSet(`d_${c.id}_q${i}`, '1');
+              if (curRest >= 1) {
+                curRest = Math.max(0, Math.round((curRest - 1) * 10) / 10);
+                lsSet(`d_${c.id}_q${i}_r`, '1');
+              } else {
+                lsSet(`d_${c.id}_q${i}_r`, '0');
+              }
+            }
+          }
+          lsSet(`d_${c.id}_rest`, String(curRest));
+        }
         touchCycle('daily');
         render();
       };
@@ -1261,12 +1306,31 @@ button, input, select {
       qGrid.className = 'q-grid';
       for (let i = 1; i <= 5; i++) {
         const qd = isOn(`d_${c.id}_q${i}`);
+        const usedRest = qd && isOn(`d_${c.id}_q${i}_r`);
         const p = document.createElement('button');
         p.type = 'button';
-        p.className = 'q-pill' + (qd ? ' done' : '');
-        p.textContent = String(i);
+        p.className = 'q-pill box' + (qd ? ' done' : '');
+        p.setAttribute('role', 'checkbox');
+        p.setAttribute('aria-checked', qd ? 'true' : 'false');
+        p.setAttribute('aria-label', `${c.name} 모험가 의뢰 ${i}${usedRest ? ' (휴게 -1 적용됨)' : ''}`);
+        p.innerHTML = `<svg class="glyph q-box-icon" aria-hidden="true"><use href="#glyph-check"></use></svg>${usedRest ? '<span class="q-rest-mark">휴게-1</span>' : ''}`;
         p.onclick = () => {
-          lsSet(`d_${c.id}_q${i}`, qd ? '0' : '1');
+          const curRest = getRest(c.id);
+          if (!qd) {
+            lsSet(`d_${c.id}_q${i}`, '1');
+            if (curRest >= 1) {
+              lsSet(`d_${c.id}_rest`, String(Math.max(0, Math.round((curRest - 1) * 10) / 10)));
+              lsSet(`d_${c.id}_q${i}_r`, '1');
+            } else {
+              lsSet(`d_${c.id}_q${i}_r`, '0');
+            }
+          } else {
+            lsSet(`d_${c.id}_q${i}`, '0');
+            if (isOn(`d_${c.id}_q${i}_r`)) {
+              lsSet(`d_${c.id}_rest`, String(Math.min(10, Math.round((curRest + 1) * 10) / 10)));
+              lsSet(`d_${c.id}_q${i}_r`, '0');
+            }
+          }
           touchCycle('daily');
           render();
         };
@@ -1457,13 +1521,14 @@ button, input, select {
       for (let i = 1; i <= 5; i++) {
         if (!isOn(`d_${c.id}_q${i}`)) skippedFirstDay++;
         lsSet(`d_${c.id}_q${i}`, '0');
+        lsSet(`d_${c.id}_q${i}_r`, '0');
       }
       lsSet(`d_${c.id}_az`, '0');
       if (applyRest) {
         const extraDays = Math.max(0, days - 1);
         const addRest = skippedFirstDay * 0.5 + extraDays * 2.5;
         if (addRest > 0) {
-          const nextRest = Math.min(10, getRest(c.id) + addRest);
+          const nextRest = Math.min(10, Math.round((getRest(c.id) + addRest) * 10) / 10);
           lsSet(`d_${c.id}_rest`, String(nextRest));
         }
       }
@@ -1553,7 +1618,10 @@ button, input, select {
         const list = chars.map((x) => x.id).filter((id) => id !== cur.id);
         lsSet('chars_list', JSON.stringify(list));
         lsDel(`char_${cur.id}_meta`);
-        for (let i = 1; i <= 5; i++) lsDel(`d_${cur.id}_q${i}`);
+        for (let i = 1; i <= 5; i++) {
+          lsDel(`d_${cur.id}_q${i}`);
+          lsDel(`d_${cur.id}_q${i}_r`);
+        }
         lsDel(`d_${cur.id}_az`);
         lsDel(`d_${cur.id}_rest`);
         WEEKLY_CHAR_ITEMS.forEach((it) => lsDel(`w_${cur.id}_${it.id}`));
