@@ -28,6 +28,8 @@
   --on-key: #FFFFFF;
   --ok: #15803D;
   --ok-bg: #E6F4EA;
+  --ok-solid: #15803D;
+  --on-ok: #FFFFFF;
   --warn: #B45309;
   --warn-bg: #FEF3C7;
   --bad: #B91C1C;
@@ -50,6 +52,8 @@
   --on-key: #111214;
   --ok: #4ADE80;
   --ok-bg: rgb(74 222 128 / .16);
+  --ok-solid: #1E7E4E;
+  --on-ok: #FFFFFF;
   --warn: #FBBF24;
   --warn-bg: rgb(251 191 36 / .16);
   --bad: #F87171;
@@ -428,13 +432,14 @@ button, input, select {
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--on-key);
+  color: var(--on-ok);
   background: transparent;
   transition: background 140ms ease-out, border-color 140ms ease-out;
 }
 .check-row.done .chk {
-  background: var(--key);
-  border-color: var(--key);
+  background: var(--ok-solid);
+  border-color: var(--ok-solid);
+  color: var(--on-ok);
 }
 .chk .glyph { width: 15px; height: 15px; opacity: 0; transform: scale(.7); transition: opacity 120ms, transform 120ms; }
 .check-row.done .chk .glyph { opacity: 1; transform: scale(1); }
@@ -552,7 +557,7 @@ button, input, select {
   transition: transform 120ms ease-out;
 }
 .mini-btn:active { transform: scale(.96); }
-.mini-btn.all-done { background: var(--ok-bg); color: var(--ok); }
+.mini-btn.all-done { background: var(--ok-solid); color: var(--on-ok); }
 .mini-btn.icon-only { width: 40px; height: 40px; padding: 0; }
 .mini-btn.order-arrow {
   width: 32px;
@@ -658,9 +663,9 @@ button, input, select {
   transition: opacity 140ms ease-out, transform 140ms ease-out;
 }
 .q-pill.box.done {
-  background: var(--key);
-  border-color: var(--key);
-  color: var(--on-key);
+  background: var(--ok-solid);
+  border-color: var(--ok-solid);
+  color: var(--on-ok);
 }
 .q-pill.box.done .q-box-icon {
   opacity: 1;
@@ -674,7 +679,7 @@ button, input, select {
   line-height: 1;
 }
 .q-pill.opt { font-size: 11px; }
-.q-pill.opt.done { background: var(--ok); border-color: var(--ok); color: var(--on-key); }
+.q-pill.opt.done { background: var(--ok-solid); border-color: var(--ok-solid); color: var(--on-ok); }
 
 .char-bottom {
   display: flex;
@@ -726,12 +731,10 @@ button, input, select {
   color: var(--quiet);
 }
 .w-pill.done .end-sub {
-  color: var(--on-key);
-  opacity: 0.78;
+  color: rgba(255, 255, 255, 0.88);
 }
 .w-pill.opt-done .end-sub {
-  color: var(--on-key);
-  opacity: 0.88;
+  color: rgba(255, 255, 255, 0.88);
 }
 .w-pill.end-locked {
   opacity: 0.62;
@@ -775,8 +778,8 @@ button, input, select {
   transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
 }
 .w-pill:active { transform: scale(.95); }
-.w-pill.done { background: var(--key); color: var(--on-key); }
-.w-pill.opt-done { background: var(--ok); color: var(--on-key); }
+.w-pill.done { background: var(--ok-solid); color: var(--on-ok); }
+.w-pill.opt-done { background: var(--ok-solid); color: var(--on-ok); }
 
 .add-btn {
   width: 100%;
@@ -1005,14 +1008,14 @@ button, input, select {
   cursor: pointer;
 }
 .check-row-inline input[type="checkbox"]:checked {
-  background: var(--key);
-  border-color: var(--key);
+  background: var(--ok-solid);
+  border-color: var(--ok-solid);
 }
 .check-row-inline input[type="checkbox"]:checked::after {
   content: "";
   width: 5px;
   height: 9px;
-  border: solid var(--on-key);
+  border: solid var(--on-ok);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }
