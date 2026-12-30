@@ -296,9 +296,50 @@ button, input, select {
 .card-head-tools {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: 6px 8px;
   flex: none;
+  flex-wrap: wrap;
 }
+.btn-order {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.btn-order:active { transform: scale(.96); }
+.btn-order.active { background: var(--key); color: var(--on-key); }
+.order-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -2px 0 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+}
+.order-hint { font-size: 11.5px; color: var(--quiet); }
+.btn-autosort {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.btn-autosort:active { transform: scale(.96); }
 .btn-refresh {
   min-height: 34px;
   padding: 5px 12px 5px 10px;
@@ -495,8 +536,21 @@ button, input, select {
 .mini-btn:active { transform: scale(.96); }
 .mini-btn.all-done { background: var(--ok-bg); color: var(--ok); }
 .mini-btn.icon-only { width: 40px; height: 40px; padding: 0; }
+.mini-btn.order-arrow {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0;
+  font-size: 10px;
+  line-height: 1;
+}
+.mini-btn:disabled { opacity: .3; cursor: default; }
+.mini-btn:disabled:active { transform: none; }
 .mini-btn.primary { background: var(--key); color: var(--on-key); }
 .mini-btn.danger { background: var(--bad-bg); color: var(--bad); }
+.char-top { flex-wrap: wrap; }
+.char-tools { flex-wrap: wrap; justify-content: flex-end; }
 
 .q-grid {
   display: grid;
@@ -929,6 +983,78 @@ button, input, select {
   min-height: 17px;
 }
 .hero-sync-status.error { color: #FFD2D2; font-weight: 600; }
+.tag.acct-badge {
+  background: #E0ECFF;
+  color: #1D4ED8;
+  font-size: 11px;
+  padding: 2px 7px;
+}
+@media (prefers-color-scheme: dark) {
+  .tag.acct-badge { background: rgb(96 165 250 / .18); color: #93C5FD; }
+}
+.acct-filter {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 12px;
+  scrollbar-width: none;
+}
+.acct-filter::-webkit-scrollbar { display: none; }
+.acct-pill {
+  flex: none;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.acct-pill:active { transform: scale(.96); }
+.acct-pill.active { background: var(--key); color: var(--on-key); }
+.acct-list { display: flex; flex-direction: column; gap: 8px; }
+.acct-card {
+  border-radius: 14px;
+  background: var(--fill);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.acct-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.acct-card-name { font-size: 15px; font-weight: 700; }
+.acct-card-meta { font-size: 12px; line-height: 1.35; color: var(--quiet); }
+.acct-card-error { color: var(--bad); font-weight: 600; }
+.acct-card-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+.acct-card-actions .mini-btn { min-height: 34px; }
+.unlink-options { display: flex; flex-direction: column; gap: 8px; }
+.unlink-option {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 14px;
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 120ms ease-out;
+}
+.unlink-option:active { transform: scale(.985); }
+.unlink-option.danger { background: var(--bad-bg); color: var(--bad); }
+.unlink-title { font-size: 14px; font-weight: 700; }
+.unlink-desc { font-size: 12px; line-height: 1.4; color: var(--quiet); }
+.unlink-option.danger .unlink-desc { color: var(--bad); opacity: .86; }
 
 .toast {
   position: fixed;
@@ -1042,8 +1168,16 @@ button, input, select {
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">캐릭터별 모험가 의뢰</h2>
-          <span class="card-meta" id="dCharMeta">0/30</span>
+          <div class="card-head-tools">
+            <span class="card-meta" id="dCharMeta">0/30</span>
+            <button type="button" class="btn-order" id="dailyOrderToggle" aria-pressed="false">순서</button>
+          </div>
         </div>
+        <div class="order-bar hidden" id="dailyOrderBar">
+          <span class="order-hint">▲▼로 순서를 바꿔요</span>
+          <button type="button" class="btn-autosort" id="dailyAutoSortBtn">전투력순 자동정렬</button>
+        </div>
+        <div class="acct-filter hidden" id="dailyAcctFilter" role="group" aria-label="계정별 캐릭터 필터"></div>
         <div class="rep-bar">
           <span>오늘 평판 <strong id="repCount">0/5</strong></span>
           <span id="repHint" style="color:var(--quiet)">5회 직접 완료 시 즉완 파견 열림</span>
@@ -1074,11 +1208,17 @@ button, input, select {
           <h2 class="card-title">캐릭터별 주간 숙제</h2>
           <div class="card-head-tools">
             <span class="card-meta" id="wCharMeta">0/0</span>
+            <button type="button" class="btn-order" id="weeklyOrderToggle" aria-pressed="false">순서</button>
             <button type="button" class="btn-refresh hidden" id="weeklyRefreshBtn" aria-label="주간 숙제 API 갱신">
               <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span>갱신</span>
             </button>
           </div>
         </div>
+        <div class="order-bar hidden" id="weeklyOrderBar">
+          <span class="order-hint">▲▼로 순서를 바꿔요</span>
+          <button type="button" class="btn-autosort" id="weeklyAutoSortBtn">전투력순 자동정렬</button>
+        </div>
+        <div class="acct-filter hidden" id="weeklyAcctFilter" role="group" aria-label="계정별 캐릭터 필터"></div>
         <div class="weekly-sync-row hidden" id="weeklySyncRow">
           <span id="weeklySyncStatus"></span>
         </div>
@@ -1572,7 +1712,14 @@ button, input, select {
 
   function render() {
     const chars = getChars();
+    const accounts = loadApiAccounts();
     const connected = isApiConnected();
+    const activeFilter = getActiveFilter(accounts);
+    const accountsMap = accountsLabelMap(accounts);
+    const showAcctBadges = accounts.length >= 2 && activeFilter === 'all';
+    const visibleChars = getDisplayChars(chars, accounts, activeFilter);
+    renderAccountFilters(accounts, activeFilter);
+    renderOrderUI();
     renderBannerAndCycle();
 
     // Daily expedition
@@ -1582,10 +1729,10 @@ button, input, select {
     // Daily characters
     const dCharEl = document.getElementById('dailyCharList');
     dCharEl.innerHTML = '';
-    let dCharDone = 0, dCharTotal = chars.length * 5;
+    let dCharDone = 0, dCharTotal = visibleChars.length * 5;
     let totalDoneForRep = 0;
 
-    chars.forEach((c) => {
+    visibleChars.forEach((c, cIdx) => {
       let cDone = 0;
       for (let i = 1; i <= 5; i++) {
         if (isOn(`d_${c.id}_q${i}`)) cDone++;
@@ -1604,6 +1751,7 @@ button, input, select {
       top.innerHTML = `
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
+          ${showAcctBadges && c.accountId && accountsMap.has(c.accountId) ? `<span class="tag acct-badge">${esc(accountsMap.get(c.accountId))}</span>` : ''}
           ${goldBadgeHtml(c, connected, false)}
           ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
           ${c.power ? `<span class="char-power">전투력 ${esc(fmtPowerText(c.power))}</span>` : ''}
@@ -1654,6 +1802,7 @@ button, input, select {
       editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
       editBtn.onclick = () => openCharSheet(c);
 
+      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, visibleChars.length));
       if (connected) tools.append(allBtn);
       else tools.append(allBtn, editBtn);
       top.appendChild(tools);
@@ -1748,9 +1897,9 @@ button, input, select {
     const wCharEl = document.getElementById('weeklyCharList');
     wCharEl.innerHTML = '';
     const wReqItems = WEEKLY_CHAR_ITEMS.filter((x) => !x.opt);
-    let wCharDone = 0, wCharTotal = chars.length * wReqItems.length;
+    let wCharDone = 0, wCharTotal = visibleChars.length * wReqItems.length;
 
-    chars.forEach((c) => {
+    visibleChars.forEach((c, cIdx) => {
       let cDone = 0;
       wReqItems.forEach((it) => { if (isOn(`w_${c.id}_${it.id}`)) cDone++; });
       wCharDone += cDone;
@@ -1765,6 +1914,7 @@ button, input, select {
       top.innerHTML = `
         <div class="char-info">
           <span class="char-name">${esc(c.name)}</span>
+          ${showAcctBadges && c.accountId && accountsMap.has(c.accountId) ? `<span class="tag acct-badge">${esc(accountsMap.get(c.accountId))}</span>` : ''}
           ${goldBadgeHtml(c, connected, true)}
           ${c.cls ? `<span class="char-power">${esc(c.cls)}</span>` : ''}
           ${plan.hasPower ? `<span class="char-power">전투력 ${plan.power.toLocaleString()}</span>` : ''}
@@ -1794,6 +1944,7 @@ button, input, select {
       editBtn.innerHTML = '<svg class="glyph"><use href="#glyph-pencil"></use></svg>';
       editBtn.onclick = () => openCharSheet(c);
 
+      if (orderEditMode) tools.append(...makeOrderButtons(c, cIdx, visibleChars.length));
       if (connected) tools.append(allBtn);
       else tools.append(allBtn, editBtn);
       top.appendChild(tools);
@@ -1865,6 +2016,10 @@ button, input, select {
     Object.keys(c).forEach((k) => { if (k !== 'id') meta[k] = c[k]; });
     meta.gold = !c.gold;
     lsSet(`char_${c.id}_meta`, JSON.stringify(meta));
+    if (c.accountId) {
+      const accounts = loadApiAccounts().map((a) => a.id === c.accountId ? { ...a, goldInitialized: true } : a);
+      saveApiAccounts(accounts);
+    }
     render();
     showToast(`${c.name} ${meta.gold ? '골드' : '귀속'} 캐릭터로 변경했어요`);
   }
@@ -2010,7 +2165,7 @@ button, input, select {
         const list = [...chars.map((x) => x.id), cur.id];
         lsSet('chars_list', JSON.stringify(list));
       }
-      lsSet(`char_${cur.id}_meta`, JSON.stringify(Object.assign({ name, power, gold: goldFlag }, cur.cls ? { cls: cur.cls } : {})));
+      lsSet(`char_${cur.id}_meta`, JSON.stringify(Object.assign({ name, power, gold: goldFlag }, cur.cls ? { cls: cur.cls } : {}), cur.accountId ? { accountId: cur.accountId } : {}));
       closeSheet();
       render();
       showToast(isNew ? `${name} 추가됐어요` : `${name} 저장됐어요`);
@@ -2021,14 +2176,7 @@ button, input, select {
         ensureCharsStored(chars);
         const list = chars.map((x) => x.id).filter((id) => id !== cur.id);
         lsSet('chars_list', JSON.stringify(list));
-        lsDel(`char_${cur.id}_meta`);
-        for (let i = 1; i <= 5; i++) {
-          lsDel(`d_${cur.id}_q${i}`);
-          lsDel(`d_${cur.id}_q${i}_r`);
-        }
-        lsDel(`d_${cur.id}_az`);
-        lsDel(`d_${cur.id}_rest`);
-        WEEKLY_CHAR_ITEMS.forEach((it) => lsDel(`w_${cur.id}_${it.id}`));
+        deleteCharData(cur.id);
         closeSheet();
         render();
         showToast(`${cur.name} 삭제했어요`);
@@ -2037,34 +2185,239 @@ button, input, select {
     document.getElementById('cancelSheet').onclick = closeSheet;
   }
 
-  // ── Lost Ark Open API sync (optional) ─────────────────────────────
+  // ── Lost Ark Open API sync (multi-account) ─────────────────────────
   const API_BASE = 'https://developer-lostark.game.onstove.com';
   const API_AUTO_MIN = 30;
   let syncInFlight = false;
-  let syncNotice = null; // { text, isError }
+  let syncNotice = null; // { text, short, isError }
+  let accountFilter = 'all';
+  let orderEditMode = false;
 
   function cleanApiKey(raw) {
     let k = String(raw == null ? '' : raw);
     for (let i = 0; i < 3; i++) {
-      k = k.trim().replace(/^["'`]+|["'`]+$/g, '').trim();
+      k = k.trim().replace(/^[\"'`]+|[\"'`]+$/g, '').trim();
     }
     k = k.replace(/^bearer[\s:]+/i, '').trim();
-    k = k.replace(/^["'`]+|["'`]+$/g, '').trim();
+    k = k.replace(/^[\"'`]+|[\"'`]+$/g, '').trim();
     return k;
   }
 
-  function getIntervalMin() {
-    const raw = lsGet('api_interval_min');
-    if (raw === null || raw === '') return API_AUTO_MIN;
-    const n = parseInt(raw, 10);
-    return Number.isFinite(n) && n >= 0 ? n : API_AUTO_MIN;
+  function genAccountId() {
+    return 'acc_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   }
 
-  function intervalLabel(min) {
-    if (!(min > 0)) return '자동 갱신 꺼짐';
-    if (min === API_AUTO_MIN) return '30분마다 자동';
-    if (min % 60 === 0) return `${min / 60}시간마다 자동`;
-    return `${min}분마다 자동`;
+  function normalizeAccount(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const repChar = String(raw.repChar || raw.char || '').trim();
+    return {
+      id: String(raw.id || genAccountId()),
+      label: String(raw.label || '').trim(),
+      key: cleanApiKey(raw.key),
+      repChar,
+      sameServer: raw.sameServer !== false && raw.sameServer !== '0' && raw.sameServer !== 0,
+      auto30m: raw.auto30m !== false && raw.auto30m !== '0' && raw.auto30m !== 0,
+      lastSync: Number(raw.lastSync) || 0,
+      lastStatus: String(raw.lastStatus || ''),
+      lastError: !!raw.lastError,
+      goldInitialized: !!raw.goldInitialized
+    };
+  }
+
+  function loadApiAccounts() {
+    const raw = lsGet('api_accounts');
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      const out = [];
+      arr.forEach((a) => {
+        const n = normalizeAccount(a);
+        if (n && !out.some((x) => x.id === n.id)) out.push(n);
+      });
+      return out;
+    } catch {
+      return [];
+    }
+  }
+
+  function saveApiAccounts(list) {
+    lsSet('api_accounts', JSON.stringify(list.map((a) => normalizeAccount(a)).filter(Boolean)));
+  }
+
+  function newAccountId() {
+    const existing = loadApiAccounts();
+    let id = genAccountId();
+    while (existing.some((a) => a.id === id)) id = genAccountId();
+    return id;
+  }
+
+  function migrateLegacyApiData() {
+    if (lsGet('api_accounts') !== null) return;
+    const legacyKey = cleanApiKey(lsGet('api_key'));
+    const legacyChar = (lsGet('api_char') || '').trim();
+    if (!legacyKey || !legacyChar) return;
+    const acc = {
+      id: 'acc_default',
+      label: legacyChar,
+      key: legacyKey,
+      repChar: legacyChar,
+      sameServer: lsGet('api_same_server') !== '0',
+      auto30m: lsGet('api_interval_min') !== '0',
+      lastSync: Number(lsGet('api_last_sync')) || 0,
+      lastStatus: '',
+      lastError: false,
+      goldInitialized: false
+    };
+    saveApiAccounts([acc]);
+    const chars = getChars();
+    ensureCharsStored(chars);
+    chars.forEach((c) => {
+      if (c.accountId) return;
+      const meta = {};
+      Object.keys(c).forEach((k) => { if (k !== 'id') meta[k] = c[k]; });
+      meta.accountId = 'acc_default';
+      lsSet(`char_${c.id}_meta`, JSON.stringify(meta));
+    });
+    ['api_key', 'api_char', 'api_same_server', 'api_interval_min', 'api_last_sync'].forEach((k) => lsDel(k));
+  }
+
+  function accountLabel(acc, idx) {
+    if (!acc) return '';
+    const label = String(acc.label || '').trim();
+    if (label) return label;
+    const rep = String(acc.repChar || '').trim();
+    if (rep) return rep;
+    return `계정 ${(idx || 0) + 1}`;
+  }
+
+  function accountsLabelMap(accounts) {
+    const map = new Map();
+    (accounts || []).forEach((a, i) => map.set(a.id, accountLabel(a, i)));
+    return map;
+  }
+
+  function accountConfigValid(a) {
+    return !!(a && cleanApiKey(a.key) && String(a.repChar || '').trim());
+  }
+
+  function accountCharCount(accId) {
+    return getChars().filter((c) => c.accountId === accId).length;
+  }
+
+  function loadAccountFilter() {
+    try {
+      const saved = sessionStorage.getItem('loa_hw_acct_filter');
+      if (saved) accountFilter = saved;
+    } catch {}
+  }
+
+  function getActiveFilter(accounts) {
+    if (!accounts || accounts.length < 2) return 'all';
+    if (accountFilter !== 'all' && !accounts.some((a) => a.id === accountFilter)) {
+      accountFilter = 'all';
+      try { sessionStorage.setItem('loa_hw_acct_filter', accountFilter); } catch {}
+    }
+    return accountFilter;
+  }
+
+  function setAccountFilter(id, silent) {
+    accountFilter = id || 'all';
+    try { sessionStorage.setItem('loa_hw_acct_filter', accountFilter); } catch {}
+    if (!silent) render();
+  }
+
+  function compareCharsByPower(a, b) {
+    const pa = parsePower(a && a.power) || 0;
+    const pb = parsePower(b && b.power) || 0;
+    if (pb !== pa) return pb - pa;
+    return String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'ko');
+  }
+
+  function isManualOrderOn() {
+    return lsGet('chars_manual_order') === '1';
+  }
+
+  function getDisplayChars(chars, accounts, activeFilter) {
+    const base = isManualOrderOn() ? chars.slice() : chars.slice().sort(compareCharsByPower);
+    if (accounts && accounts.length >= 2 && activeFilter && activeFilter !== 'all') {
+      return base.filter((c) => c.accountId === activeFilter);
+    }
+    return base;
+  }
+
+  function renderOrderUI() {
+    ['dailyOrderToggle', 'weeklyOrderToggle'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.textContent = orderEditMode ? '완료' : '순서';
+      b.classList.toggle('active', orderEditMode);
+      b.setAttribute('aria-pressed', orderEditMode ? 'true' : 'false');
+    });
+    ['dailyOrderBar', 'weeklyOrderBar'].forEach((id) => {
+      const bar = document.getElementById(id);
+      if (bar) bar.classList.toggle('hidden', !orderEditMode);
+    });
+  }
+
+  function makeOrderButtons(c, idx, total) {
+    const mk = (dir, label, text) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mini-btn icon-only order-arrow';
+      b.textContent = text;
+      b.disabled = dir < 0 ? idx === 0 : idx === total - 1;
+      b.setAttribute('aria-label', `${c.name} ${label}`);
+      b.onclick = (e) => { e.stopPropagation(); moveVisibleChar(c, dir); };
+      return b;
+    };
+    return [mk(-1, '위로 이동', '▲'), mk(1, '아래로 이동', '▼')];
+  }
+
+  function moveVisibleChar(c, dir) {
+    const accounts = loadApiAccounts();
+    const activeFilter = getActiveFilter(accounts);
+    const chars = getChars();
+    const visible = getDisplayChars(chars, accounts, activeFilter);
+    const idx = visible.findIndex((x) => x.id === c.id);
+    const nextIdx = idx + dir;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= visible.length) return;
+    const other = visible[nextIdx];
+    const effective = getDisplayChars(chars);
+    const iA = effective.findIndex((x) => x.id === c.id);
+    const iB = effective.findIndex((x) => x.id === other.id);
+    if (iA < 0 || iB < 0) return;
+    [effective[iA], effective[iB]] = [effective[iB], effective[iA]];
+    lsSet('chars_manual_order', '1');
+    lsSet('chars_list', JSON.stringify(effective.map((x) => x.id)));
+    render();
+    showToast(`${c.name} ${dir < 0 ? '위로' : '아래로'} 이동했어요`);
+  }
+
+  function resetAutoOrder() {
+    lsSet('chars_manual_order', '0');
+    const chars = getChars();
+    ensureCharsStored(chars);
+    const sorted = chars.slice().sort(compareCharsByPower);
+    lsSet('chars_list', JSON.stringify(sorted.map((c) => c.id)));
+    render();
+    showToast('전투력순으로 자동 정렬했어요');
+  }
+
+  function deleteCharData(id) {
+    lsDel(`char_${id}_meta`);
+    for (let i = 1; i <= 5; i++) {
+      lsDel(`d_${id}_q${i}`);
+      lsDel(`d_${id}_q${i}_r`);
+    }
+    lsDel(`d_${id}_az`);
+    lsDel(`d_${id}_rest`);
+    WEEKLY_CHAR_ITEMS.forEach((it) => lsDel(`w_${id}_${it.id}`));
+  }
+
+  function isInitialDummyChar(c) {
+    if (!c || c.accountId) return false;
+    return DEFAULT_CHARS.some((d) => d.id === c.id && d.name === c.name) && !parsePower(c.power);
   }
 
   function fmtSyncTime(ts) {
@@ -2079,7 +2432,7 @@ button, input, select {
   }
 
   function isApiConnected() {
-    return !!(cleanApiKey(lsGet('api_key')) && (lsGet('api_char') || '').trim());
+    return loadApiAccounts().some((a) => accountConfigValid(a));
   }
 
   function updateSyncUI() {
@@ -2088,7 +2441,8 @@ button, input, select {
     const wRow = document.getElementById('weeklySyncRow');
     const wStatus = document.getElementById('weeklySyncStatus');
     if (!statusEl) return;
-    const connected = isApiConnected();
+    const accounts = loadApiAccounts();
+    const connected = accounts.some((a) => accountConfigValid(a));
     if (btn) btn.classList.toggle('hidden', !connected);
     if (wRow) wRow.classList.toggle('hidden', !connected);
     ['addCharBtnDaily', 'addCharBtnWeekly'].forEach((id) => {
@@ -2121,18 +2475,35 @@ button, input, select {
       statusEl.textContent = 'API 미연동 · 수동 기록 중';
       return;
     }
-    const last = Number(lsGet('api_last_sync')) || 0;
+    const last = accounts.reduce((m, a) => Math.max(m, Number(a.lastSync) || 0), 0);
     const lastText = last ? `마지막 동기화 ${fmtSyncTime(last)}` : '마지막 동기화 없음';
-    const isErr = !!(syncNotice && syncNotice.isError);
-    const parts = [lastText];
+    const persistedErr = accounts.find((a) => a.lastError && a.lastStatus);
+    const isErr = !!(syncNotice ? syncNotice.isError : persistedErr);
+    const allChars = getChars();
+    const goldCount = allChars.filter((c) => c.gold).length;
+    const goldText = `(골드 ${goldCount} · 전체 ${allChars.length})`;
+    const parts = [];
+    if (accounts.length >= 2) parts.push(`계정 ${accounts.length}개`);
+    parts.push(lastText);
     if (syncNotice) parts.push(syncNotice.text);
-    parts.push(intervalLabel(getIntervalMin()));
+    else if (persistedErr) parts.push(`${accountLabel(persistedErr, accounts.indexOf(persistedErr))}: ${persistedErr.lastStatus}`);
+    parts.push(goldText);
+    const autoCount = accounts.filter((a) => a.auto30m).length;
+    const autoText = autoCount === 0
+      ? '자동 갱신 꺼짐'
+      : (autoCount === accounts.length
+        ? (accounts.length > 1 ? `${accounts.length}개 계정 30분 자동` : '30분마다 자동')
+        : `${autoCount}/${accounts.length}개 계정 자동`);
+    parts.push(autoText);
     statusEl.className = 'hero-sync-status' + (isErr ? ' error' : '');
     statusEl.textContent = parts.join(' · ');
     if (wRow && wStatus) {
       wRow.classList.toggle('error', isErr);
       const wParts = [lastText];
-      wParts.push(syncNotice ? (syncNotice.short || syncNotice.text) : intervalLabel(getIntervalMin()));
+      if (syncNotice) wParts.push(syncNotice.short || syncNotice.text);
+      else if (persistedErr) wParts.push(persistedErr.lastStatus);
+      wParts.push(goldText);
+      if (!syncNotice && !persistedErr) wParts.push(autoText);
       wStatus.textContent = wParts.join(' · ');
     }
   }
@@ -2180,13 +2551,20 @@ button, input, select {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  function readCharMeta(id) {
+    try { return JSON.parse(lsGet(`char_${id}_meta`) || '{}') || {}; } catch { return {}; }
+  }
+
   function mergeApiChars(results, opts) {
-    const prune = !(opts && opts.prune === false);
+    const accId = opts && opts.accountId;
+    const goldInitializedBefore = !!(opts && opts.goldInitialized);
     const chars = getChars();
     ensureCharsStored(chars);
     const usedIds = new Set(chars.map((c) => c.id));
+    const accChars = chars.filter((c) => c.accountId === accId);
+    const firstSync = accChars.length === 0;
     const byName = new Map();
-    chars.forEach((c) => {
+    accChars.forEach((c) => {
       const k = String(c.name || '').trim();
       if (k && !byName.has(k)) byName.set(k, c);
     });
@@ -2203,6 +2581,7 @@ button, input, select {
         Object.keys(ex).forEach((k) => { if (k !== 'id') meta[k] = ex[k]; });
         if (r.power !== null) meta.power = String(r.power);
         if (r.cls) meta.cls = r.cls;
+        meta.accountId = accId;
         lsSet(`char_${ex.id}_meta`, JSON.stringify(meta));
         keepIds.push(ex.id);
         updated++;
@@ -2210,46 +2589,137 @@ button, input, select {
         fresh.push(r);
       }
     });
-    fresh.sort((a, b) => (b.power || 0) - (a.power || 0) || String(a.name).localeCompare(String(b.name)));
+    fresh.sort((a, b) => (b.power || 0) - (a.power || 0) || String(a.name).localeCompare(String(b.name), 'ko'));
     let added = 0;
+    const freshIds = [];
     fresh.forEach((r) => {
       let id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       while (usedIds.has(id)) id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       usedIds.add(id);
-      const meta = { name: String(r.name).trim(), power: r.power !== null ? String(r.power) : '', gold: false };
+      const meta = {
+        name: String(r.name).trim(),
+        power: r.power !== null ? String(r.power) : '',
+        gold: false,
+        accountId: accId
+      };
       if (r.cls) meta.cls = r.cls;
       lsSet(`char_${id}_meta`, JSON.stringify(meta));
       keepIds.push(id);
+      freshIds.push(id);
       added++;
     });
-    // 동기화 성공 시 API에서 받은 캐릭터만 남김 (부분 실패 시엔 기존 항목을 지우지 않음)
-    const keptSet = new Set(keepIds);
-    const finalIds = prune ? keepIds.slice() : keepIds.concat(chars.filter((c) => !keptSet.has(c.id)).map((c) => c.id));
-    lsSet('chars_list', JSON.stringify(finalIds));
-    const removed = chars.filter((c) => !finalIds.includes(c.id)).length;
-    // 골드 캐릭터가 하나도 없으면 전투력 상위 최대 6캐릭을 기본 골드로 지정
-    const finalChars = finalIds.map((id) => {
-      let m = {};
-      try { m = JSON.parse(lsGet(`char_${id}_meta`) || '{}') || {}; } catch {}
-      return { id, meta: m, gold: !!m.gold, power: parsePower(m.power) || 0 };
-    });
-    let defaultedGold = 0;
-    if (finalChars.length && !finalChars.some((c) => c.gold)) {
-      finalChars.slice().sort((a, b) => b.power - a.power || String(a.meta.name || '').localeCompare(String(b.meta.name || ''))).slice(0, 6).forEach((c) => {
-        c.meta.gold = true;
-        lsSet(`char_${c.id}_meta`, JSON.stringify(c.meta));
-        defaultedGold++;
-      });
+    const dummyIdsToRemove = firstSync
+      ? chars.filter((c) => c.accountId !== accId && isInitialDummyChar(c)).map((c) => c.id)
+      : [];
+    dummyIdsToRemove.forEach((id) => deleteCharData(id));
+    const dummySet = new Set(dummyIdsToRemove);
+    const freshSet = new Set(freshIds);
+    const existingFinalIds = chars.filter((c) => {
+      if (dummySet.has(c.id)) return false;
+      if (c.accountId === accId) return keepIds.includes(c.id) && !freshSet.has(c.id);
+      return true;
+    }).map((c) => c.id);
+    let finalIds;
+    if (isManualOrderOn()) {
+      // 수동 순서 보존: 기존 캐릭터 순서는 그대로 두고 새 캐릭터만 전투력순으로 맨 뒤에 추가
+      finalIds = existingFinalIds.concat(freshIds);
+    } else {
+      const allFinal = existingFinalIds.concat(freshIds).map((id) => ({ id, ...readCharMeta(id) }));
+      allFinal.sort(compareCharsByPower);
+      finalIds = allFinal.map((c) => c.id);
     }
-    return { updated, added, removed, total: results.length, defaultedGold };
+    lsSet('chars_list', JSON.stringify(finalIds));
+    const finalSet = new Set(finalIds);
+    const removed = chars.filter((c) => !finalSet.has(c.id)).length;
+
+    // 계정별 골드 6캐릭 자동 지정 (사용자가 직접 토글한 적이 있으면 절대 덮어쓰지 않음)
+    const accountFinal = keepIds.map((id) => ({ id, meta: readCharMeta(id) }));
+    const goldCount = accountFinal.filter((c) => !!c.meta.gold).length;
+    let defaultedGold = 0;
+    let goldInitialized = goldInitializedBefore;
+    if (!goldInitializedBefore) {
+      if (accountFinal.length >= 2 && goldCount <= 1) {
+        const top = accountFinal.slice().sort((a, b) => {
+          const pa = parsePower(a.meta.power) || 0;
+          const pb = parsePower(b.meta.power) || 0;
+          if (pb !== pa) return pb - pa;
+          return String(a.meta.name || '').localeCompare(String(b.meta.name || ''), 'ko');
+        }).slice(0, 6);
+        const topSet = new Set(top.map((c) => c.id));
+        accountFinal.forEach((c) => {
+          c.meta.gold = topSet.has(c.id);
+          lsSet(`char_${c.id}_meta`, JSON.stringify(c.meta));
+        });
+        defaultedGold = top.length;
+        goldInitialized = true;
+      } else if (accountFinal.length >= 2) {
+        // 이미 사용자가 2개 이상 골드 캐릭을 지정해 둔 상태로 마이그레이션됨
+        goldInitialized = true;
+      }
+    }
+    return { updated, added, removed, total: results.length, defaultedGold, goldInitialized };
+  }
+
+  async function syncAccount(acc) {
+    const key = cleanApiKey(acc.key);
+    const charName = String(acc.repChar || '').trim();
+    if (!key || !charName) throw apiErr('API 키와 대표 캐릭터명을 확인해 주세요.');
+    const sibRaw = await apiGetJson(`/characters/${encodeURIComponent(charName)}/siblings`, key);
+    let siblings = Array.isArray(sibRaw)
+      ? sibRaw.filter((s) => s && typeof s.CharacterName === 'string' && s.CharacterName.trim())
+      : [];
+    let rep = siblings.find((s) => s.CharacterName.trim() === charName) || null;
+    if (!siblings.length) {
+      rep = { CharacterName: charName, ServerName: null, CharacterClassName: null };
+      siblings = [rep];
+    } else if (!rep) {
+      rep = { CharacterName: charName, ServerName: null, CharacterClassName: null };
+      siblings.unshift(rep);
+    }
+    const sameServerOnly = !!acc.sameServer;
+    const targets = (sameServerOnly && rep.ServerName)
+      ? siblings.filter((s) => s === rep || s.ServerName === rep.ServerName)
+      : siblings;
+    const results = [];
+    let firstErr = null;
+    for (let i = 0; i < targets.length; i++) {
+      const s = targets[i];
+      const nm = s.CharacterName.trim();
+      if (i > 0) await sleep(100);
+      try {
+        const prof = await apiGetJson(`/armories/characters/${encodeURIComponent(nm)}/profiles`, key);
+        results.push({
+          name: nm,
+          power: parsePower(prof && prof.CombatPower),
+          cls: (prof && (prof.CharacterClassName || s.CharacterClassName)) || '',
+          server: (prof && prof.ServerName) || s.ServerName || ''
+        });
+      } catch (e) {
+        if (s === rep) throw e;
+        if (!firstErr) firstErr = e;
+      }
+    }
+    if (!results.length) throw (firstErr || apiErr('캐릭터 정보를 불러오지 못했어요.'));
+    if (firstErr) {
+      const reason = firstErr.apiMessage || firstErr.message || '';
+      throw apiErr(`일부 캐릭터 정보를 불러오지 못해 기존 목록을 유지했어요.${reason ? ` (${reason})` : ''}`);
+    }
+    const merged = mergeApiChars(results, { accountId: acc.id, goldInitialized: !!acc.goldInitialized });
+    let msg = `${merged.total}캐릭 반영 완료`;
+    if (merged.removed) msg += ` · 미동기화 ${merged.removed}개 제외`;
+    if (merged.added) msg += ` · 신규 ${merged.added}`;
+    if (merged.defaultedGold) msg += ` · 골드 상위 ${merged.defaultedGold}캐릭 자동 지정`;
+    return { merged, msg, count: merged.total, goldInitialized: merged.goldInitialized };
   }
 
   async function runSync(opts) {
     const manual = !!(opts && opts.manual);
     if (syncInFlight) return;
-    const key = cleanApiKey(lsGet('api_key'));
-    const charName = (lsGet('api_char') || '').trim();
-    if (!key || !charName) {
+    const ids = opts && Array.isArray(opts.accountIds) ? opts.accountIds : null;
+    let accounts = loadApiAccounts();
+    let targets = ids ? accounts.filter((a) => ids.includes(a.id)) : accounts;
+    targets = targets.filter((a) => accountConfigValid(a));
+    if (!targets.length) {
       if (manual) openApiSheet();
       else updateSyncUI();
       return;
@@ -2257,119 +2727,210 @@ button, input, select {
     syncInFlight = true;
     syncNotice = null;
     updateSyncUI();
+    const summaries = [];
+    let errorCount = 0;
+    let firstError = '';
     try {
-      const sibRaw = await apiGetJson(`/characters/${encodeURIComponent(charName)}/siblings`, key);
-      let siblings = Array.isArray(sibRaw)
-        ? sibRaw.filter((s) => s && typeof s.CharacterName === 'string' && s.CharacterName.trim())
-        : [];
-      let rep = siblings.find((s) => s.CharacterName.trim() === charName) || null;
-      if (!siblings.length) {
-        rep = { CharacterName: charName, ServerName: null, CharacterClassName: null };
-        siblings = [rep];
-      } else if (!rep) {
-        rep = { CharacterName: charName, ServerName: null, CharacterClassName: null };
-        siblings.unshift(rep);
-      }
-      const sameServerOnly = lsGet('api_same_server') === '1';
-      const targets = (sameServerOnly && rep.ServerName)
-        ? siblings.filter((s) => s === rep || s.ServerName === rep.ServerName)
-        : siblings;
-      const results = [];
-      let firstErr = null;
-      for (let i = 0; i < targets.length; i++) {
-        const s = targets[i];
-        const nm = s.CharacterName.trim();
-        if (i > 0) await sleep(100);
+      for (const target of targets) {
+        const accId = target.id;
+        const idx = accounts.findIndex((a) => a.id === accId);
+        const targetLabel = accountLabel(target, idx >= 0 ? idx : 0);
         try {
-          const prof = await apiGetJson(`/armories/characters/${encodeURIComponent(nm)}/profiles`, key);
-          results.push({
-            name: nm,
-            power: parsePower(prof && prof.CombatPower),
-            cls: (prof && (prof.CharacterClassName || s.CharacterClassName)) || '',
-            server: (prof && prof.ServerName) || s.ServerName || ''
-          });
+          const res = await syncAccount(target);
+          const now = Date.now();
+          accounts = loadApiAccounts().map((a) => a.id === accId
+            ? { ...a, lastSync: now, lastStatus: res.msg, lastError: false, goldInitialized: res.goldInitialized }
+            : a);
+          saveApiAccounts(accounts);
+          summaries.push({ id: accId, label: targetLabel, count: res.count, msg: res.msg, isError: false });
         } catch (e) {
-          if (s === rep) throw e;
-          if (!firstErr) firstErr = e;
+          const msg = (e && e.apiMessage) || (e && e.message) || '동기화 중 오류가 발생했어요.';
+          const now = Date.now();
+          accounts = loadApiAccounts().map((a) => a.id === accId
+            ? { ...a, lastSync: now, lastStatus: msg, lastError: true }
+            : a);
+          saveApiAccounts(accounts);
+          summaries.push({ id: accId, label: targetLabel, count: 0, msg, isError: true });
+          errorCount++;
+          if (!firstError) firstError = msg;
         }
       }
-      if (!results.length) throw (firstErr || apiErr('캐릭터 정보를 불러오지 못했어요.'));
-      const merged = mergeApiChars(results, { prune: !firstErr });
-      lsSet('api_last_sync', String(Date.now()));
-      let msg = `${merged.total}캐릭 반영 완료`;
-      if (merged.removed) msg += ` · 미동기화 ${merged.removed}개 제외`;
-      if (merged.added) msg += ` · 신규 ${merged.added}`;
-      if (merged.defaultedGold) msg += ` · 골드 상위 ${merged.defaultedGold}캐릭 자동 지정`;
-      syncNotice = { text: msg, short: msg, isError: false };
+      if (summaries.length === 1) {
+        const s = summaries[0];
+        syncNotice = { text: s.msg, short: s.msg, isError: s.isError };
+      } else {
+        const okParts = summaries.filter((s) => !s.isError).map((s) => `${s.label} ${s.count}`);
+        const errParts = summaries.filter((s) => s.isError).map((s) => `${s.label} 오류`);
+        let text;
+        if (errorCount === 0) text = `${okParts.join(' · ')} 반영 완료`;
+        else if (okParts.length) text = `${okParts.join(' · ')} 반영 완료 · ${errParts.join(' · ')}`;
+        else text = `${errParts.join(' · ')}: ${firstError}`;
+        syncNotice = { text, short: text, isError: errorCount > 0 };
+      }
       render();
-      showToast(`${merged.total}캐릭 반영 완료`);
-    } catch (e) {
-      const msg = (e && e.apiMessage) || (e && e.message) || '동기화 중 오류가 발생했어요.';
-      lsSet('api_last_sync', String(Date.now()));
-      syncNotice = { text: msg, isError: true };
-      updateSyncUI();
-      showToast(msg);
+      showToast(syncNotice.isError ? firstError : syncNotice.text);
     } finally {
       syncInFlight = false;
       updateSyncUI();
     }
   }
 
-  function isAutoSyncDue(now) {
-    if (syncInFlight) return false;
-    if (!cleanApiKey(lsGet('api_key'))) return false;
-    if (!(lsGet('api_char') || '').trim()) return false;
-    const interval = getIntervalMin();
-    if (!(interval > 0)) return false;
-    const last = Number(lsGet('api_last_sync')) || 0;
-    return (now || Date.now()) - last >= interval * 60000;
+  function getAutoSyncDueAccounts(now) {
+    if (syncInFlight) return [];
+    const nowTs = now || Date.now();
+    return loadApiAccounts().filter((a) => {
+      if (!a.auto30m || !accountConfigValid(a)) return false;
+      const last = Number(a.lastSync) || 0;
+      return nowTs - last >= API_AUTO_MIN * 60000;
+    });
   }
 
   function autoSyncCheck() {
-    if (isAutoSyncDue()) runSync({ manual: false });
+    if (syncInFlight) return;
+    const due = getAutoSyncDueAccounts();
+    if (due.length) runSync({ manual: false, accountIds: due.map((a) => a.id) });
+  }
+
+  function renderAccountFilters(accounts, activeFilter) {
+    const show = accounts.length >= 2;
+    ['dailyAcctFilter', 'weeklyAcctFilter'].forEach((elId) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!show) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.innerHTML = '';
+      const makeBtn = (id, text) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'acct-pill' + (activeFilter === id ? ' active' : '');
+        b.textContent = text;
+        b.setAttribute('aria-pressed', activeFilter === id ? 'true' : 'false');
+        b.dataset.accountFilter = id;
+        b.onclick = () => setAccountFilter(id);
+        el.appendChild(b);
+      };
+      makeBtn('all', '전체');
+      accounts.forEach((a, i) => makeBtn(a.id, accountLabel(a, i)));
+    });
   }
 
   function openApiSheet() {
-    const curKey = cleanApiKey(lsGet('api_key'));
-    const curChar = (lsGet('api_char') || '').trim();
-    const sameRaw = lsGet('api_same_server');
-    const sameServer = sameRaw === null ? true : sameRaw === '1';
-    const autoOn = getIntervalMin() > 0;
-    sheetContent.innerHTML = `
+    const accounts = loadApiAccounts();
+    let html = `
       <h3 class="sheet-title">API 연동 설정</h3>
       <p class="sheet-desc">로스트아크 공식 Open API로 캐릭터 전투력을 자동으로 불러와요.<br>
         1) <a href="https://developer-lostark.game.onstove.com" target="_blank" rel="noopener">developer-lostark.game.onstove.com</a> 로그인<br>
         2) MY CLIENTS → 무료 API KEY 발급 (별도 만료 없음)<br>
         3) 발급받은 키를 아래에 붙여넣기</p>
       <p class="sheet-note">키와 기록은 이 브라우저에만 저장되며, 별도 서버로 전송되지 않고 로아 공식 API만 직접 호출합니다.</p>
+    `;
+    if (accounts.length) {
+      html += `<div class="acct-list" id="apiAccountList">` + accounts.map((a, i) => {
+        const label = accountLabel(a, i);
+        const cnt = accountCharCount(a.id);
+        const syncText = a.lastSync ? fmtSyncTime(a.lastSync) : '없음';
+        const statusText = a.lastStatus
+          ? ` · <span class="${a.lastError ? 'acct-card-error' : ''}">${esc(a.lastStatus)}</span>`
+          : '';
+        return `<div class="acct-card" data-account-id="${esc(a.id)}">
+          <div class="acct-card-head">
+            <span class="acct-card-name">${esc(label)}</span>
+            <span class="tag ok">연동됨</span>
+          </div>
+          <div class="acct-card-meta">대표 캐릭터 ${esc(a.repChar)} · 캐릭터 ${cnt}개</div>
+          <div class="acct-card-meta">마지막 동기화 ${esc(syncText)}${statusText}</div>
+          <div class="acct-card-meta">${a.auto30m ? '30분마다 자동 갱신' : '자동 갱신 꺼짐'}</div>
+          <div class="acct-card-actions">
+            <button type="button" class="mini-btn primary" data-acct-edit="${esc(a.id)}">편집</button>
+            <button type="button" class="mini-btn danger" data-acct-unlink="${esc(a.id)}">연동 해제</button>
+          </div>
+        </div>`;
+      }).join('') + `</div>`;
+    } else {
+      html += `<p class="sheet-note">아직 연동된 계정이 없어요. 계정을 추가하면 캐릭터 정보를 자동으로 불러와요.</p>`;
+    }
+    html += `
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="apiAddAccountBtn">+ 계정 추가</button>
+        <button type="button" class="sheet-btn" id="cancelSheet">닫기</button>
+      </div>
+    `;
+    sheetContent.innerHTML = html;
+    backdrop.classList.remove('hidden');
+    sheetContent.querySelectorAll('[data-acct-edit]').forEach((b) => {
+      b.onclick = () => openApiAccountForm(loadApiAccounts().find((a) => a.id === b.dataset.acctEdit));
+    });
+    sheetContent.querySelectorAll('[data-acct-unlink]').forEach((b) => {
+      b.onclick = () => openUnlinkChoice(b.dataset.acctUnlink);
+    });
+    document.getElementById('apiAddAccountBtn').onclick = () => openApiAccountForm(null);
+    document.getElementById('cancelSheet').onclick = closeSheet;
+  }
+
+  function openApiAccountForm(existing) {
+    const isEdit = !!existing;
+    const accounts = loadApiAccounts();
+    const fallbackAcc = accounts.find((a) => a.id !== (existing && existing.id) && accountConfigValid(a));
+    const hasFallback = !isEdit && !!fallbackAcc;
+    const fallbackLabel = fallbackAcc ? accountLabel(fallbackAcc, accounts.indexOf(fallbackAcc)) : '';
+    const cur = existing || {
+      id: newAccountId(), label: '', key: '', repChar: '', sameServer: true, auto30m: true,
+      lastSync: 0, lastStatus: '', lastError: false, goldInitialized: false
+    };
+    sheetContent.innerHTML = `
+      <h3 class="sheet-title">${isEdit ? '계정 편집' : '계정 추가'}</h3>
+      <p class="sheet-desc">${isEdit ? '이 계정의 연동 정보를 수정해요.' : '새 로스트아크 계정을 연동해요. 계정마다 캐릭터와 골드 지정이 따로 관리돼요.'}</p>
       <div class="field">
-        <label for="apiKeyInput">API 키 (JWT)</label>
+        <label for="apiLabelInput">계정 별칭 (선택)</label>
+        <input id="apiLabelInput" type="text" autocomplete="off" spellcheck="false" placeholder="예: 본계정, 부계정" value="${esc(cur.label || '')}">
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">API 키 (JWT)${hasFallback ? ' — 비워두면 기존 계정 키 사용' : ''}</label>
         <div class="secret-row">
-          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="발급받은 JWT 붙여넣기" value="${esc(curKey)}">
+          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="${hasFallback ? `${esc(fallbackLabel)} 계정 키를 그대로 사용` : '발급받은 JWT 붙여넣기'}" value="${esc(isEdit ? cleanApiKey(cur.key) : '')}">
           <button type="button" class="secret-toggle" id="apiKeyToggle" aria-label="API 키 보기">보기</button>
         </div>
       </div>
+      ${hasFallback ? `<label class="switch-row check-row-inline" for="apiUseExisting">
+        <input type="checkbox" id="apiUseExisting" checked>
+        <span>기존 계정 키 사용 (${esc(fallbackLabel)})</span>
+      </label>` : ''}
       <div class="field">
         <label for="apiCharInput">대표 캐릭터명</label>
-        <input id="apiCharInput" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대표 캐릭터 닉네임" value="${esc(curChar)}">
+        <input id="apiCharInput" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대표 캐릭터 닉네임" value="${esc(cur.repChar || '')}">
       </div>
       <label class="switch-row check-row-inline" for="apiSameServer">
-        <input type="checkbox" id="apiSameServer"${sameServer ? ' checked' : ''}>
+        <input type="checkbox" id="apiSameServer"${cur.sameServer ? ' checked' : ''}>
         <span>대표 캐릭터와 같은 서버만 불러오기</span>
       </label>
       <label class="switch-row check-row-inline" for="apiAuto30">
-        <input type="checkbox" id="apiAuto30"${autoOn ? ' checked' : ''}>
+        <input type="checkbox" id="apiAuto30"${cur.auto30m ? ' checked' : ''}>
         <span>30분마다 자동 갱신</span>
       </label>
       <div class="sheet-actions">
         <button type="button" class="sheet-btn primary" id="apiSaveBtn">저장하고 동기화</button>
-        <button type="button" class="sheet-btn danger" id="apiClearBtn"${curKey ? '' : ' disabled'}>연동 해제(키 삭제)</button>
-        <button type="button" class="sheet-btn" id="cancelSheet">닫기</button>
+        <button type="button" class="sheet-btn" id="cancelSheet">취소</button>
       </div>
     `;
     backdrop.classList.remove('hidden');
     const keyInput = document.getElementById('apiKeyInput');
     const keyToggle = document.getElementById('apiKeyToggle');
+    const useExisting = document.getElementById('apiUseExisting');
+    const syncKeyInputState = () => {
+      if (!useExisting) return;
+      const use = useExisting.checked;
+      keyInput.disabled = use;
+      keyInput.style.opacity = use ? '.55' : '1';
+      if (use) keyInput.value = '';
+    };
+    if (useExisting) {
+      useExisting.onchange = syncKeyInputState;
+      syncKeyInputState();
+    }
     keyToggle.onclick = () => {
       const show = keyInput.type === 'password';
       keyInput.type = show ? 'text' : 'password';
@@ -2377,27 +2938,132 @@ button, input, select {
       keyToggle.setAttribute('aria-label', show ? 'API 키 숨기기' : 'API 키 보기');
     };
     document.getElementById('apiSaveBtn').onclick = () => {
-      const key = cleanApiKey(keyInput.value);
+      const label = document.getElementById('apiLabelInput').value.trim();
       const charName = document.getElementById('apiCharInput').value.trim();
+      let key = cleanApiKey(keyInput.value);
+      if (hasFallback && !key) key = cleanApiKey(fallbackAcc.key);
       if (!key) { showToast('API 키를 입력해 주세요'); keyInput.focus(); return; }
       if (!charName) { showToast('대표 캐릭터명을 입력해 주세요'); document.getElementById('apiCharInput').focus(); return; }
-      lsSet('api_key', key);
-      lsSet('api_char', charName);
-      lsSet('api_same_server', document.getElementById('apiSameServer').checked ? '1' : '0');
-      lsSet('api_interval_min', document.getElementById('apiAuto30').checked ? String(API_AUTO_MIN) : '0');
+      const nextAcc = {
+        id: cur.id,
+        label,
+        key,
+        repChar: charName,
+        sameServer: document.getElementById('apiSameServer').checked,
+        auto30m: document.getElementById('apiAuto30').checked,
+        lastSync: isEdit ? (Number(cur.lastSync) || 0) : 0,
+        lastStatus: isEdit ? String(cur.lastStatus || '') : '',
+        lastError: isEdit ? !!cur.lastError : false,
+        goldInitialized: isEdit ? !!cur.goldInitialized : false
+      };
+      const nextList = isEdit
+        ? accounts.map((a) => a.id === cur.id ? { ...a, ...nextAcc } : a)
+        : accounts.concat([nextAcc]);
+      saveApiAccounts(nextList);
       syncNotice = null;
       closeSheet();
       render();
-      runSync({ manual: true });
+      runSync({ manual: true, accountIds: [cur.id] });
     };
-    document.getElementById('apiClearBtn').onclick = () => {
-      ['api_key', 'api_char', 'api_same_server', 'api_interval_min', 'api_last_sync'].forEach((k) => lsDel(k));
-      syncNotice = null;
-      closeSheet();
-      render();
-      showToast('API 연동을 해제했어요 (캐릭터·기록 유지)');
-    };
-    document.getElementById('cancelSheet').onclick = closeSheet;
+    document.getElementById('cancelSheet').onclick = () => openApiSheet();
+  }
+
+  function openUnlinkChoice(accId) {
+    const accounts = loadApiAccounts();
+    const idx = accounts.findIndex((a) => a.id === accId);
+    if (idx < 0) { openApiSheet(); return; }
+    const acc = accounts[idx];
+    const label = accountLabel(acc, idx);
+    const chars = getChars();
+    const accountChars = chars.filter((c) => c.accountId === accId);
+    const remainingAccounts = accounts.length - 1;
+    const remainingChars = chars.filter((c) => c.accountId !== accId).length;
+    const willFullReset = remainingAccounts === 0 && remainingChars === 0;
+    sheetContent.innerHTML = `
+      <h3 class="sheet-title">${esc(label)} 연동 해제</h3>
+      <p class="sheet-desc"><strong>${esc(label)}</strong> 계정의 연동을 해제해요. 캐릭터와 기록을 어떻게 할지 선택해 주세요.</p>
+      <div class="unlink-options">
+        <button type="button" class="unlink-option" id="unlinkKeepBtn">
+          <span class="unlink-title">연동만 해제 (캐릭터·기록 유지)</span>
+          <span class="unlink-desc">캐릭터 ${accountChars.length}개의 이름·전투력·골드·일일/주간 체크·휴게 기록을 그대로 남기고 수동 캐릭터로 전환해요.</span>
+        </button>
+        <button type="button" class="unlink-option danger" id="unlinkResetBtn">
+          <span class="unlink-title">완전 초기화 (캐릭터·기록까지 삭제)</span>
+          <span class="unlink-desc">${willFullReset ? '모든 계정·캐릭터·체크 기록이 초기 상태로 돌아갑니다.' : `이 계정의 캐릭터 ${accountChars.length}개와 체크 기록만 삭제해요. 다른 계정과 수동 캐릭터 데이터는 그대로 남아요.`}</span>
+        </button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn" id="unlinkCancelBtn">취소</button>
+      </div>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('unlinkKeepBtn').onclick = () => unlinkAccountKeep(accId);
+    document.getElementById('unlinkResetBtn').onclick = () => unlinkAccountReset(accId);
+    document.getElementById('unlinkCancelBtn').onclick = () => openApiSheet();
+  }
+
+  function unlinkAccountKeep(accId) {
+    const accounts = loadApiAccounts();
+    const idx = accounts.findIndex((a) => a.id === accId);
+    if (idx < 0) { openApiSheet(); return; }
+    const acc = accounts[idx];
+    const label = accountLabel(acc, idx);
+    const remaining = accounts.filter((a) => a.id !== accId);
+    saveApiAccounts(remaining);
+    getChars().forEach((c) => {
+      if (c.accountId !== accId) return;
+      const meta = {};
+      Object.keys(c).forEach((k) => { if (k !== 'id' && k !== 'accountId') meta[k] = c[k]; });
+      lsSet(`char_${c.id}_meta`, JSON.stringify(meta));
+    });
+    syncNotice = null;
+    if (accountFilter === accId) setAccountFilter('all', true);
+    closeSheet();
+    render();
+    showToast(remaining.length
+      ? `${label} 연동을 해제했어요 (캐릭터·기록 유지)`
+      : `${label} 연동을 해제했어요 · 수동 모드로 전환`);
+  }
+
+  function resetToInitialState() {
+    DAILY_EXP.forEach((it) => lsSet(it.id, '0'));
+    WEEKLY_EXP.forEach((it) => lsSet(it.id, '0'));
+    ONCE_LIST.forEach((it) => lsSet(it.id, '0'));
+    DEFAULT_CHARS.forEach((c) => deleteCharData(c.id));
+    lsSet('chars_list', JSON.stringify(DEFAULT_CHARS.map((c) => c.id)));
+    DEFAULT_CHARS.forEach((c) => lsSet(`char_${c.id}_meta`, JSON.stringify({ name: c.name, power: '', gold: true })));
+    lsSet('chars_manual_order', '0');
+    orderEditMode = false;
+    accountFilter = 'all';
+    try { sessionStorage.removeItem('loa_hw_acct_filter'); } catch {}
+  }
+
+  function unlinkAccountReset(accId) {
+    const accounts = loadApiAccounts();
+    const idx = accounts.findIndex((a) => a.id === accId);
+    if (idx < 0) { openApiSheet(); return; }
+    const acc = accounts[idx];
+    const label = accountLabel(acc, idx);
+    const remainingAccounts = accounts.filter((a) => a.id !== accId);
+    saveApiAccounts(remainingAccounts);
+    const chars = getChars();
+    ensureCharsStored(chars);
+    const removeChars = chars.filter((c) => c.accountId === accId);
+    removeChars.forEach((c) => deleteCharData(c.id));
+    const keepChars = chars.filter((c) => c.accountId !== accId);
+    const willFullReset = remainingAccounts.length === 0 && keepChars.length === 0;
+    if (willFullReset) {
+      resetToInitialState();
+    } else {
+      lsSet('chars_list', JSON.stringify(keepChars.map((c) => c.id)));
+    }
+    syncNotice = null;
+    if (accountFilter === accId) setAccountFilter('all', true);
+    closeSheet();
+    render();
+    showToast(willFullReset
+      ? '모든 계정·캐릭터·기록을 초기 상태로 되돌렸어요'
+      : `${label} 계정을 완전 삭제했어요`);
   }
 
   // Tabs (device-only state in sessionStorage)
@@ -2425,7 +3091,14 @@ button, input, select {
     runSync({ manual: true });
   };
   document.getElementById('apiSettingsBtn').onclick = openApiSheet;
+  const toggleOrderEditMode = () => { orderEditMode = !orderEditMode; render(); };
+  document.getElementById('dailyOrderToggle').onclick = toggleOrderEditMode;
+  document.getElementById('weeklyOrderToggle').onclick = toggleOrderEditMode;
+  document.getElementById('dailyAutoSortBtn').onclick = resetAutoOrder;
+  document.getElementById('weeklyAutoSortBtn').onclick = resetAutoOrder;
 
+  migrateLegacyApiData();
+  loadAccountFilter();
   let startTab = 'daily';
   try {
     const saved = sessionStorage.getItem('loa_hw_tab');
