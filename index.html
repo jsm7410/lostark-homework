@@ -293,6 +293,46 @@ button, input, select {
   color: var(--quiet);
   white-space: nowrap;
 }
+.card-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.btn-refresh {
+  min-height: 34px;
+  padding: 5px 12px 5px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.btn-refresh:active { transform: scale(.96); }
+.btn-refresh:disabled { opacity: .6; cursor: default; }
+.btn-refresh:disabled:active { transform: none; }
+.btn-refresh .glyph { width: 14px; height: 14px; }
+.btn-refresh.spinning .glyph { animation: sync-spin 900ms linear infinite; }
+.weekly-sync-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--quiet);
+  text-align: right;
+}
+.weekly-sync-row.error {
+  color: var(--bad);
+  font-weight: 600;
+}
 .note-line {
   font-size: 13px;
   color: var(--quiet);
@@ -838,17 +878,20 @@ button, input, select {
   flex-direction: column;
   gap: 8px;
 }
-.hero-sync-btns {
+.hero-sync-head {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
 }
 .btn-sync {
-  flex: 1;
-  min-width: 0;
-  min-height: 40px;
+  flex: none;
+  margin-left: auto;
+  min-height: 36px;
   border: 0;
-  border-radius: var(--radius-part);
-  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  padding: 6px 14px 6px 12px;
   background: rgb(255 255 255 / .16);
   color: #FFFFFF;
   font-size: 13px;
@@ -858,22 +901,23 @@ button, input, select {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 120ms ease-out, opacity 120ms ease-out;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, background 120ms ease-out;
 }
-.btn-sync:active { transform: scale(.97); }
-.btn-sync.primary { background: #FFFFFF; color: #111214; }
+.btn-sync:active { transform: scale(.97); background: rgb(255 255 255 / .24); }
 .btn-sync:disabled { opacity: .65; cursor: default; }
 .btn-sync:disabled:active { transform: none; }
-.btn-sync .glyph { width: 16px; height: 16px; }
-.btn-sync.spinning .glyph { animation: sync-spin 900ms linear infinite; }
+.btn-sync .glyph { width: 15px; height: 15px; }
 @keyframes sync-spin { to { transform: rotate(360deg); } }
 .hero-sync-status {
-  font-size: 12px;
-  line-height: 1.4;
-  color: rgb(255 255 255 / .78);
+  flex: 1 1 190px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .92);
   min-height: 17px;
 }
-.hero-sync-status.error { color: #FCA5A5; }
+.hero-sync-status.error { color: #FFD2D2; font-weight: 600; }
 
 .toast {
   position: fixed;
@@ -923,15 +967,12 @@ button, input, select {
     </div>
 
     <div class="hero-sync">
-      <div class="hero-sync-btns">
-        <button type="button" class="btn-sync primary" id="syncBtn">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span>동기화</span>
-        </button>
+      <div class="hero-sync-head">
+        <div class="hero-sync-status" id="syncStatus">API 미연동 · 수동 기록 중</div>
         <button type="button" class="btn-sync" id="apiSettingsBtn">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-key"></use></svg><span>API 설정</span>
         </button>
       </div>
-      <div class="hero-sync-status" id="syncStatus">API 미연동 · 수동 기록 중</div>
     </div>
 
     <div class="hero-stats">
@@ -1020,7 +1061,15 @@ button, input, select {
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">캐릭터별 주간 숙제</h2>
-          <span class="card-meta" id="wCharMeta">0/0</span>
+          <div class="card-head-tools">
+            <span class="card-meta" id="wCharMeta">0/0</span>
+            <button type="button" class="btn-refresh hidden" id="weeklyRefreshBtn" aria-label="주간 숙제 API 갱신">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span>갱신</span>
+            </button>
+          </div>
+        </div>
+        <div class="weekly-sync-row hidden" id="weeklySyncRow">
+          <span id="weeklySyncStatus"></span>
         </div>
         <p class="note-line">12/30 반영: 엔드 콘텐츠 입렙 제거(전투력 기준)·프론티어 입장 조건 제거·증명 열쇠는 매주 본인 기록 단계 이상 도전 필수.</p>
         <div class="char-list" id="weeklyCharList"></div>
@@ -1165,7 +1214,7 @@ button, input, select {
     { id: 'end2', label: '엔드 2' },
     { id: 'gf', label: '프론티어' },
     { id: 'comp', label: '나침반' },
-    { id: 'para', label: '천상 5' },
+    { id: 'para', label: '천상' },
     { id: 'proof', label: '증명' },
     { id: 'guild', label: '길드' },
     { id: 'end3', label: '엔드 3*', opt: true }
@@ -1994,35 +2043,59 @@ button, input, select {
     return sameDay ? `${hh}:${mm}` : `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${hh}:${mm}`;
   }
 
+  function isApiConnected() {
+    return !!(cleanApiKey(lsGet('api_key')) && (lsGet('api_char') || '').trim());
+  }
+
   function updateSyncUI() {
-    const btn = document.getElementById('syncBtn');
     const statusEl = document.getElementById('syncStatus');
-    if (!btn || !statusEl) return;
-    const label = btn.querySelector('span') || btn;
+    const btn = document.getElementById('weeklyRefreshBtn');
+    const wRow = document.getElementById('weeklySyncRow');
+    const wStatus = document.getElementById('weeklySyncStatus');
+    if (!statusEl) return;
+    const connected = isApiConnected();
+    if (btn) btn.classList.toggle('hidden', !connected);
+    if (wRow) wRow.classList.toggle('hidden', !connected);
     if (syncInFlight) {
-      btn.disabled = true;
-      btn.classList.add('spinning');
-      label.textContent = '동기화 중…';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('spinning');
+        (btn.querySelector('span') || btn).textContent = '갱신 중…';
+        btn.setAttribute('aria-busy', 'true');
+      }
       statusEl.className = 'hero-sync-status';
       statusEl.textContent = '로스트아크 공식 API에서 캐릭터 정보를 불러오는 중…';
+      if (wRow && wStatus) {
+        wRow.classList.remove('error');
+        wStatus.textContent = 'API에서 불러오는 중…';
+      }
       return;
     }
-    btn.disabled = false;
-    btn.classList.remove('spinning');
-    label.textContent = '동기화';
-    const key = cleanApiKey(lsGet('api_key'));
-    const charName = (lsGet('api_char') || '').trim();
-    if (!key || !charName) {
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('spinning');
+      (btn.querySelector('span') || btn).textContent = '갱신';
+      btn.removeAttribute('aria-busy');
+    }
+    if (!connected) {
       statusEl.className = 'hero-sync-status';
-      statusEl.textContent = 'API 미연동 · 수동 기록 중 (API 설정에서 연동)';
+      statusEl.textContent = 'API 미연동 · 수동 기록 중';
       return;
     }
     const last = Number(lsGet('api_last_sync')) || 0;
-    const parts = [last ? `마지막 동기화 ${fmtSyncTime(last)}` : '마지막 동기화 없음'];
+    const lastText = last ? `마지막 동기화 ${fmtSyncTime(last)}` : '마지막 동기화 없음';
+    const isErr = !!(syncNotice && syncNotice.isError);
+    const parts = [lastText];
     if (syncNotice) parts.push(syncNotice.text);
     parts.push(intervalLabel(getIntervalMin()));
-    statusEl.className = 'hero-sync-status' + (syncNotice && syncNotice.isError ? ' error' : '');
+    statusEl.className = 'hero-sync-status' + (isErr ? ' error' : '');
     statusEl.textContent = parts.join(' · ');
+    if (wRow && wStatus) {
+      wRow.classList.toggle('error', isErr);
+      const wParts = [lastText];
+      wParts.push(syncNotice ? syncNotice.text : intervalLabel(getIntervalMin()));
+      wStatus.textContent = wParts.join(' · ');
+    }
   }
 
   function apiStatusMessage(status) {
@@ -2285,10 +2358,8 @@ button, input, select {
   };
   document.getElementById('addCharBtnDaily').onclick = () => openCharSheet(null);
   document.getElementById('addCharBtnWeekly').onclick = () => openCharSheet(null);
-  document.getElementById('syncBtn').onclick = () => {
-    const key = cleanApiKey(lsGet('api_key'));
-    const charName = (lsGet('api_char') || '').trim();
-    if (!key || !charName) { openApiSheet(); return; }
+  document.getElementById('weeklyRefreshBtn').onclick = () => {
+    if (!isApiConnected()) { openApiSheet(); return; }
     runSync({ manual: true });
   };
   document.getElementById('apiSettingsBtn').onclick = openApiSheet;
